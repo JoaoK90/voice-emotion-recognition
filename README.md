@@ -135,7 +135,7 @@ layer, under the waveform that layer received. The page keeps the look of the
 It runs the networks in one short step that a ZeroGPU Space can move to its
 GPU, and reads the audio and draws on the CPU.
 
-
+## Project layout
 
 ```text
 bundles/             model bundles for the demo (ignored by git)
