@@ -2,24 +2,45 @@
 
 The values live in ``configs/*.yaml``; this module only declares their types
 and invariants. Nothing here has a default, so a missing key fails loudly
-instead of falling back to a number hidden in code.
+instead of falling back to a number hidden in code. Relative paths are read
+from the directory the commands run in, which is the repository root.
 """
 
 from pathlib import Path
 from typing import Annotated, Self
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, PositiveInt, field_validator, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, PositiveInt, model_validator
 
+from voice_emotion.corpora import Corpus
 from voice_emotion.emotions import Emotion
 
 _MS_PER_SECOND = 1000
+
+
+def _no_repeats[T](items: tuple[T, ...]) -> tuple[T, ...]:
+    if len(set(items)) < len(items):
+        msg = "entries must not repeat"
+        raise ValueError(msg)
+    return items
 
 
 class _ConfigModel(BaseModel):
     """Immutable, and an unknown key is an error instead of being ignored."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class DataConfig(_ConfigModel):
+    """Where the corpora are stored and how their speakers are split into folds."""
+
+    # Downloads and derived tables. Git ignores this folder.
+    root: Path
+    corpora: Annotated[tuple[Corpus, ...], Field(min_length=1), AfterValidator(_no_repeats)]
+    # Which fold each speaker belongs to. This file is committed.
+    folds_file: Path
+    n_folds: Annotated[int, Field(ge=3)]
+    seed: int
 
 
 class FeatureConfig(_ConfigModel):
@@ -77,17 +98,10 @@ class FeatureConfig(_ConfigModel):
 class Config(_ConfigModel):
     """Root of a ``configs/*.yaml`` file."""
 
+    data: DataConfig
     features: FeatureConfig
     # Classes of the experiment. Their order defines the class indices.
-    labels: Annotated[tuple[Emotion, ...], Field(min_length=2)]
-
-    @field_validator("labels")
-    @classmethod
-    def _check_labels_unique(cls, labels: tuple[Emotion, ...]) -> tuple[Emotion, ...]:
-        if len(set(labels)) < len(labels):
-            msg = "labels must not repeat"
-            raise ValueError(msg)
-        return labels
+    labels: Annotated[tuple[Emotion, ...], Field(min_length=2), AfterValidator(_no_repeats)]
 
 
 def load_config(path: Path) -> Config:

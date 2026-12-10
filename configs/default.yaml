@@ -1,5 +1,12 @@
 # Values for every stage. Types and invariants: src/voice_emotion/config.py
 
+data:
+  root: data                            # downloads and derived tables, ignored by git
+  corpora: [ravdess, crema_d]
+  folds_file: splits/speaker_folds.csv  # committed: the fold of every speaker
+  n_folds: 5
+  seed: 42
+
 features:              # slide 9
   sample_rate: 16000   # Hz, mono
   clip_ms: 3000        # training clips are cropped or padded to 3 s
