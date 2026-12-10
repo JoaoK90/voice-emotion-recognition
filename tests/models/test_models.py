@@ -4,7 +4,7 @@ import pytest
 import torch
 from torch import nn
 
-from voice_emotion.config import Config, ModelConfig, ResNetConfig
+from voice_emotion.config import Config, ModelConfig
 from voice_emotion.models import BACKBONES, build_model
 from voice_emotion.models.resnet import ResNetTransfer
 
@@ -13,10 +13,7 @@ from voice_emotion.models.resnet import ResNetTransfer
 def offline_config(default_config: Config) -> Config:
     """The default models, with ResNet built without downloading ImageNet weights."""
     models = {
-        name: settings.model_copy(update={"pretrained": False})
-        if isinstance(settings, ResNetConfig)
-        else settings
-        for name, settings in default_config.models.items()
+        name: settings.without_downloads() for name, settings in default_config.models.items()
     }
     return default_config.model_copy(update={"models": models})
 

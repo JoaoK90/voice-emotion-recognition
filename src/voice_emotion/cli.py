@@ -10,7 +10,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from voice_emotion import training, waveforms
+from voice_emotion import bundle, reports, training, waveforms
 from voice_emotion.config import Config, load_config
 from voice_emotion.data import prepare
 
@@ -44,6 +44,36 @@ def _train(config: Config, args: argparse.Namespace) -> None:
     training.train(config, args.model, folds)
 
 
+def _report_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=Path("reports"),
+        help="folder of the report (default: %(default)s)",
+    )
+
+
+def _report(config: Config, args: argparse.Namespace) -> None:
+    reports.write_report(reports.build_report(config.training.runs_dir), args.out)
+
+
+def _bundle_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--model", required=True, help="a model with finished runs")
+    parser.add_argument("--out", type=Path, required=True, help="new folder for the bundle")
+
+
+def _bundle(config: Config, args: argparse.Namespace) -> None:
+    run = bundle.choose_run(config.training.runs_dir, args.model)
+    bundle.save_bundle(run.folder, args.out)
+    logging.getLogger(__name__).info(
+        "Bundled %s (test fold %d, validation UAR %.3f) into %s",
+        run.folder.name,
+        run.info.test_fold,
+        run.metrics.validation.uar,
+        args.out,
+    )
+
+
 COMMANDS: dict[str, Command] = {
     "prepare-data": Command(
         "Download the corpora and check that every clip can be used.",
@@ -61,6 +91,16 @@ COMMANDS: dict[str, Command] = {
         "Train a model on the speaker folds and write one run folder per fold.",
         _train,
         _train_options,
+    ),
+    "report": Command(
+        "Summarise the finished runs into tables and confusion matrices.",
+        _report,
+        _report_options,
+    ),
+    "bundle": Command(
+        "Package the run of a model with the best validation UAR for the demo.",
+        _bundle,
+        _bundle_options,
     ),
 }
 

@@ -18,7 +18,7 @@ RIPPER.
 | E1 | Corpora and speaker-independent folds | Done |
 | E2 | Audio loading and the log-mel front-end | Done |
 | E3 | CNN from scratch and transfer learning, one training loop | Done |
-| E4 | Evaluation on unseen speakers and the model bundle | Planned |
+| E4 | Evaluation on unseen speakers and the model bundle | Done |
 | E5 | Demo: record, see the spectrogram, get a prediction | Planned |
 | E6 | Deployment on Hugging Face Spaces | Planned |
 | E7 | Final README: method, results, who did what | Planned |
@@ -80,11 +80,52 @@ heard. Each run writes `runs/<time>-<model>-fold<k>/` with the config, the git
 commit, the training history, the scores, the test predictions and the
 weights.
 
+## Results
+
+```bash
+uv run voice-emotion report                                   # tables and figures in reports/
+uv run voice-emotion bundle --model m2_finetuned --out bundles/m2_finetuned
+```
+
+Scores on the test speakers of each fold, as the mean ± sample standard
+deviation over the five folds. With six balanced classes, chance UAR is 0.167.
+
+| Model | UAR | Accuracy | Macro F1 |
+|---|---|---|---|
+| `m2_finetuned`: ResNet-18, every layer trained | 0.678 ± 0.027 | 0.676 ± 0.026 | 0.676 ± 0.027 |
+| `m1`: CNN from scratch | 0.649 ± 0.015 | 0.647 ± 0.015 | 0.647 ± 0.015 |
+| `m2`: ResNet-18, frozen | 0.413 ± 0.016 | 0.415 ± 0.016 | 0.401 ± 0.016 |
+
+![Confusion matrix of m2_finetuned over the five test folds](reports/confusion-m2_finetuned.png)
+
+Fine-tuning the ImageNet weights beats the network trained from scratch by
+3 points of UAR, about the spread between folds. With the backbone frozen, UAR
+drops to 0.413: features learned on photographs have to be adapted before they
+separate emotions in a log-mel image. The two corpora score within 3 points of
+each other for every model (`m2_finetuned`: 0.696 on RAVDESS, 0.673 on
+CREMA-D). For `m2_finetuned` and `m1`, anger and neutral are the easiest
+emotions, and fear and sadness are the two most often mistaken for each other.
+[`reports/results.md`](reports/results.md) has the scores by corpus and by
+emotion, and every run.
+
+Two things to know when reading these numbers. `m1` kept one of its last
+ten epochs in every fold (epochs 50 to 60 of at most 60), so a longer schedule
+might still improve it. And the runs record commit `fe1d177` of the training
+machine, which was published here as `9b4da54` with the same source tree.
+
+The demo loads a model bundle: the weights of one run and a `model_card.json`
+with its config, git commit and scores. `voice-emotion bundle` picks the run
+with the best validation UAR, never the best test score, so the test folds stay
+an unbiased estimate. A recording is scored like the evaluation clips, in 3 s
+windows that overlap by half, and the class probabilities are averaged.
+
 ## Project layout
 
 ```text
+bundles/             model bundles for the demo (ignored by git)
 configs/             experiment values (YAML), validated by voice_emotion.config
 docs/                architecture and the contracts between stages
+reports/             cross-validation tables and confusion matrices
 runs/                one folder per training run (ignored by git)
 splits/              speaker folds, versioned so every machine uses the same split
 src/voice_emotion/   the library: every stage adds its module here

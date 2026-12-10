@@ -56,3 +56,17 @@ def fit_length(waveform: Waveform, length: int, offset: int) -> Waveform:
     padded = np.zeros(length, dtype=np.float32)
     padded[offset : offset + len(waveform)] = waveform
     return padded
+
+
+def windows(waveform: Waveform, length: int) -> NDArray[np.float32]:
+    """Cut a recording into windows of exactly ``length`` samples, ``[windows, length]``.
+
+    A recording no longer than ``length`` gives one window, centred and padded
+    with silence as in evaluation. A longer one gives windows that overlap by
+    half and cover it to the last sample.
+    """
+    if len(waveform) <= length:
+        return fit_length(waveform, length, length_slack(len(waveform), length) // 2)[None]
+    last = len(waveform) - length
+    starts = sorted({*range(0, last, length // 2), last})
+    return np.stack([waveform[start : start + length] for start in starts])

@@ -38,7 +38,7 @@ below.
 | Data | `data` | Corpus downloads and readers, clip list, speaker folds | E1 |
 | Signal | `audio`, `waveforms`, `features`, `augment` | Loading and resampling, the audio cache, the `LogMel` layer, SpecAugment | E2 |
 | Models | `models` | CNN from scratch, ResNet-18 transfer, optional dilated CNN, one registry | E3 |
-| Experiments | `training`, `evaluation` | One training loop for every model, metrics, reports | E3, E4 |
+| Experiments | `training`, `evaluation`, `reports` | One training loop for every model, metrics, the cross-validation report | E3, E4 |
 | Delivery | `bundle`, `cli`, `app/` | Model bundle format, command line, Gradio demo | E4 to E6 |
 
 ## Contracts
@@ -53,8 +53,9 @@ below.
 | Log-mel image | `features.LogMel`: `[batch, samples]` to `[batch, n_mels, 1 + samples // hop]`, standardised per image, float32, no saved state; matches librosa | `tests/test_features.py` |
 | Speaker folds | `splits/speaker_folds.csv`: one row per speaker (id, corpus, gender, fold), written once by `voice-emotion make-folds` and committed | `tests/data/test_folds.py` |
 | Clip list | `data.prepare.list_clips(config)`: every downloaded clip with a configured emotion, its path relative to `data.root`; a speaker without a fold is an error | `tests/data/test_prepare.py` |
-| Model bundle | Weights plus `model_card.json` (architecture, labels, feature config, metrics, git commit), written and read only by `voice_emotion.bundle` | E4 round-trip test |
 | Model | `models.build_model(config, name)`: an `EmotionNet` (`LogMel`, SpecAugment, backbone) mapping waveforms `[batch, samples]` of any length to class scores `[batch, labels]`; `front_end` gives the image it classifies | `tests/models/test_models.py` |
 | Split | `data.folds.split_clips`: test fold `k`, validation fold `k + 1` (mod `n_folds`), training on the rest | `tests/data/test_folds.py` |
-| Run folder | `runs/<time>-<model>-fold<k>/`: `config.yaml`, `run.json`, `history.csv`, `metrics.json`, `predictions.csv`, `probabilities.npy`, `weights.pt`; written only by `voice_emotion.training.runs` | `tests/training/test_train.py` |
-| Prediction | A float32 mono waveform at 16 kHz, at least 1 s long, gives probabilities in label order and the log-mel image | E4 and E5 tests |
+| Run folder | `runs/<time>-<model>-fold<k>/`: `config.yaml`, `run.json`, `history.csv`, `metrics.json`, `predictions.csv`, `probabilities.npy`, `weights.pt`; written and read only by `voice_emotion.training.runs`. A run without `metrics.json` crashed; a run with `git_dirty` set is not reported | `tests/training/test_train.py`, `tests/test_reports.py` |
+| Report | `reports/`: `results.md`, `results.json` and `confusion-<model>.png`, written by `voice-emotion report` from the clean finished runs, at most one per model and test fold; committed | `tests/test_reports.py` |
+| Model bundle | A folder with `weights.pt` (one run's state dict, unchanged) and `model_card.json` (model name, the run's config without downloads, `run.json` and `metrics.json`), written by `voice-emotion bundle` from the run with the best validation UAR, read only by `voice_emotion.bundle.load_bundle` | `tests/test_bundle.py` |
+| Prediction | `ModelBundle.predict`: a mono float32 waveform at `features.sample_rate`, at least 1 s long, gives probabilities in label order, averaged over 3 s windows that overlap by half, and the log-mel image of the recording | `tests/test_bundle.py` |

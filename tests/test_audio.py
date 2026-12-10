@@ -5,7 +5,7 @@ import pytest
 import soundfile
 
 from tests.conftest import tone
-from voice_emotion.audio import fit_length, length_slack, load_audio
+from voice_emotion.audio import fit_length, length_slack, load_audio, windows
 
 
 def test_load_audio_mixes_down_and_resamples_to_the_target_rate(tmp_path: Path) -> None:
@@ -49,3 +49,18 @@ def test_length_slack_is_the_room_to_move_either_way(n_samples: int, slack: int)
 def test_fit_length_refuses_an_offset_outside_the_slack(offset: int) -> None:
     with pytest.raises(ValueError, match=r"outside 0\.\.6"):
         fit_length(np.zeros(10, dtype=np.float32), 4, offset)
+
+
+def test_a_short_recording_gives_one_centred_window() -> None:
+    (window,) = windows(np.ones(4, dtype=np.float32), 10)
+
+    assert window.tolist() == [0, 0, 0, 1, 1, 1, 1, 0, 0, 0]
+
+
+def test_a_long_recording_gives_half_overlapping_windows_up_to_its_end() -> None:
+    waveform = np.arange(25, dtype=np.float32)
+
+    cut = windows(waveform, 10)
+
+    assert [int(window[0]) for window in cut] == [0, 5, 10, 15]
+    assert cut[-1][-1] == 24

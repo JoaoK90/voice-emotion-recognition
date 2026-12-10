@@ -139,6 +139,13 @@ class TrainingConfig(_ConfigModel):
 class _ModelConfig(_ConfigModel):
     learning_rate: PositiveFloat
 
+    def without_downloads(self) -> Self:
+        """The same settings for a network whose weights are loaded from a file.
+
+        Only a pretrained backbone fetches anything while it is built.
+        """
+        return self
+
 
 class ScratchCnnConfig(_ModelConfig):
     """Model 1 (slide 17): blocks of two 3x3 convolutions and a 2x2 max-pooling."""
@@ -157,6 +164,10 @@ class ResNetConfig(_ModelConfig):
     pretrained: bool
     # Train only the new head (slide 18), or fine-tune the whole network.
     freeze_backbone: bool
+
+    def without_downloads(self) -> Self:
+        """Skip the ImageNet download: the saved weights replace it anyway."""
+        return self.model_copy(update={"pretrained": False})
 
 
 class DilatedCnnConfig(_ModelConfig):
