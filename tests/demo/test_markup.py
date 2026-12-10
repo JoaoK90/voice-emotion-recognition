@@ -64,7 +64,7 @@ def test_the_status_line_says_how_the_recording_was_cut(analysis: Analysis) -> N
     long = replace(analysis, recording_seconds=7.5)
 
     assert "centred in 3 s of silence" in markup.describe_input(analysis)
-    assert "7.5 s** of audio in 3 s windows" in markup.describe_input(long)
+    assert "7.5 s** of audio, 3 s at a time" in markup.describe_input(long)
 
 
 def test_about_gives_each_network_its_own_test_score(models: list[ModelBundle]) -> None:
@@ -79,5 +79,10 @@ def test_about_gives_each_network_its_own_test_score(models: list[ModelBundle]) 
 def test_page_text_is_escaped() -> None:
     assert "&lt;b&gt;" in markup.header("<b>")
     assert "a &amp; b" in markup.help_caption("a & b", "hint")
-    assert "<h2>Q&amp;A</h2>" in markup.panel_heading("01", "Q&A", "TAG")
-    assert "Pedro MONTEIRO RIPPER" in markup.footer()
+    assert "<h2>Q&amp;A</h2>" in markup.panel_heading("01", "Q&A", "<TAG>")
+    assert "&lt;TAG&gt;" in markup.panel_heading("01", "Q&A", "<TAG>")
+
+
+def test_a_panel_heading_shows_a_tag_only_when_given_one() -> None:
+    assert "format-tag" in markup.panel_heading("03", "Spectrogram", "64 MEL BANDS")
+    assert "format-tag" not in markup.panel_heading("01", "Your voice")

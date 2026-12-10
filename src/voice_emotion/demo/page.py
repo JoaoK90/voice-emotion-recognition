@@ -16,13 +16,7 @@ from matplotlib.figure import Figure
 from voice_emotion.audio import Waveform
 from voice_emotion.bundle import ModelBundle
 from voice_emotion.demo import markup
-from voice_emotion.demo.analysis import (
-    MAX_SECONDS,
-    Analysis,
-    classify,
-    model_title,
-    read_recording,
-)
+from voice_emotion.demo.analysis import Analysis, classify, model_title, read_recording
 from voice_emotion.demo.figures import WAVEFORM, spectrogram_figure
 
 # Styles, scripts and fonts of the page.
@@ -203,12 +197,7 @@ def build_demo(
         _html(markup.header(badge))
         with gr.Row(elem_id="studio-workspace", equal_height=False):
             with gr.Column(scale=4, min_width=320, elem_classes="studio-panel"):
-                _html(markup.panel_heading("01", "Your voice", f"1 TO {MAX_SECONDS:g} S"))
-                _help_caption(
-                    "Recording",
-                    "Record with the microphone or upload an audio file. It is converted to "
-                    f"{features.sample_rate // 1000} kHz mono, the format of the training clips.",
-                )
+                _html(markup.panel_heading("01", "Your voice"))
                 recording = gr.Audio(
                     sources=["microphone", "upload"],
                     type="filepath",
@@ -219,7 +208,6 @@ def build_demo(
                         waveform_color=WAVEFORM, waveform_progress_color="#BAA3E5"
                     ),
                 )
-                _html(markup.TIPS)
                 button = gr.Button(
                     markup.ANALYSE, variant="primary", interactive=False, elem_id="analyse-button"
                 )
@@ -227,30 +215,29 @@ def build_demo(
             with gr.Column(
                 scale=7, min_width=380, elem_id="result-panel", elem_classes="studio-panel"
             ):
-                _html(
-                    markup.panel_heading("02", "What the networks hear", f"{len(labels)} EMOTIONS")
-                )
+                _html(markup.panel_heading("02", "Predicted emotion"))
                 verdicts = _html(markup.NO_VERDICT)
                 _help_caption(
                     "Probability of each emotion",
-                    "The softmax output of each network. For a recording longer than "
-                    f"{features.clip_ms // 1000} s it is the mean over windows that overlap "
-                    "by half.",
+                    "The softmax output of each network: how sure it is of each emotion. The "
+                    f"networks learned from {features.clip_ms / 1000:g} s clips, so a longer "
+                    f"recording is scored {features.clip_ms / 1000:g} s at a time and the scores "
+                    "are averaged.",
                 )
                 bars = _html(markup.probability_bars(labels, titles))
         with gr.Column(elem_id="spectrogram-panel", elem_classes="studio-panel"):
             _html(
                 markup.panel_heading(
                     "03",
-                    "What the networks see",
+                    "Log-mel spectrogram",
                     f"{features.n_mels} MEL BANDS · {features.hop_ms} MS HOP",
                 )
             )
             _help_caption(
-                "Log-mel spectrogram the networks classify",
-                "Computed by the first layer of the networks: time runs left to right, pitch "
-                "goes up, and light means loud for this recording. The waveform above it is the "
-                "audio that layer received.",
+                "How to read it",
+                "The image the networks classify, computed by their first layer: time runs left "
+                "to right, pitch goes up, and light means loud for this recording. The waveform "
+                "above it is the audio that layer received.",
             )
             spectrogram = gr.Plot(show_label=False, format="png", elem_id="spectrogram-plot")
         with gr.Accordion("About this demo", open=False, elem_id="studio-information"):

@@ -14,28 +14,21 @@ from html import escape
 import numpy as np
 from numpy.typing import NDArray
 
-from voice_emotion.bundle import ModelBundle
+from voice_emotion.bundle import MIN_SECONDS, ModelBundle
 from voice_emotion.demo.analysis import MAX_SECONDS, Analysis, model_title
 from voice_emotion.emotions import Emotion
 
 REPOSITORY = "https://github.com/JoaoK90/voice-emotion-recognition"
-TEAM = ("François GRASTILLEUR", "João Kennedy RODRIGUES LEITAO FILHO", "Pedro MONTEIRO RIPPER")
 ANALYSE = "Analyse emotion"
-WAITING = f"Record or upload a sentence, then press **{ANALYSE}**."
+WAITING = (
+    f"Record or upload a sentence of {MIN_SECONDS:g} to {MAX_SECONDS:g} s, "
+    f"then press **{ANALYSE}**."
+)
 FAILED = "The last analysis stopped. Try another recording."
 # One colour per network, best first.
 SERIES = ("#A07CF0", "#1E9E8E")
 # Bars below this share show no number, only their tooltip.
 _SMALLEST_LABELLED = 0.005
-
-TIPS = """
-<div id="tips-box">
-  <strong>Try it</strong>
-  Act one emotion: anger, disgust, fear, happiness, neutral or sadness. The networks
-  learned from actors, so sentences from their scripts work well, such as
-  <q>Kids are talking by the door</q> or <q>It's eleven o'clock</q>.
-</div>
-"""
 
 NO_VERDICT = (
     '<div class="verdicts"><div class="verdict verdict-empty">'
@@ -61,24 +54,24 @@ def header(badge: str) -> str:
 <header class="studio-header">
   <a class="brand" href="{REPOSITORY}" target="_blank" rel="noopener" aria-label="Source code">
     <span class="brand-mark">ve.</span>
-    <span>Voice emotion<span class="brand-section"> / Robotics 2026</span></span>
+    <span>Voice emotion</span>
   </a>
   <span class="preview-tag"><span></span>{escape(badge)}</span>
 </header>
 <section class="studio-intro">
   <div class="eyebrow">SPEECH EMOTION RECOGNITION WITH CNNS</div>
   <h1>Emotion Studio<span>.</span></h1>
-  <p>Record a sentence. Two convolutional networks read its log-mel spectrogram and
-  each names one of six emotions.</p>
+  <p>AI reads the log-mel spectrogram of your voice and names one of six emotions.</p>
 </section>
 """
 
 
-def panel_heading(number: str, title: str, tag: str) -> str:
-    """Numbered panel title, as in Motion Studio."""
+def panel_heading(number: str, title: str, tag: str | None = None) -> str:
+    """Numbered panel title, as in Motion Studio, with an optional tag on the right."""
+    tag_html = "" if tag is None else f'<span class="format-tag">{escape(tag)}</span>'
     return (
         f'<div class="panel-heading"><span class="section-number">{number}</span>'
-        f'<h2>{escape(title)}</h2><span class="format-tag">{escape(tag)}</span></div>'
+        f"<h2>{escape(title)}</h2>{tag_html}</div>"
     )
 
 
@@ -165,8 +158,8 @@ def describe_input(analysis: Analysis) -> str:
             "as the training clips were."
         )
     return (
-        f"Analysed **{seconds:.1f} s** of audio in {clip_seconds:g} s windows that overlap "
-        "by half; the probabilities are averaged over them."
+        f"Analysed **{seconds:.1f} s** of audio, {clip_seconds:g} s at a time, "
+        "and averaged the scores."
     )
 
 
@@ -217,10 +210,9 @@ hours. They are not kept or used for training. Recordings longer than
 
 
 def footer() -> str:
-    """Team, source code and licences."""
+    """Source code and licences."""
     return (
-        '<footer class="studio-footer"><span>Voice emotion <span class="footer-dot">/</span> '
-        f'Robotics 2026<span class="license-note">{escape(", ".join(TEAM))}</span></span>'
+        '<footer class="studio-footer"><span>Voice emotion</span>'
         f'<span><a href="{REPOSITORY}" target="_blank" rel="noopener">Source code ↗</a>'
         '<span class="license-note">RAVDESS: CC BY-NC-SA 4.0 · CREMA-D: ODbL · '
         "Inter and Space Grotesk: SIL OFL 1.1</span></span></footer>"

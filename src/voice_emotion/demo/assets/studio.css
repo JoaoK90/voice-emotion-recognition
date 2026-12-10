@@ -14,7 +14,6 @@ html,body{background:#0B1020!important;color:#EDF0F7!important}
 .studio-header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #BFC8DA18;padding:23px 0 20px;gap:16px}
 .brand{display:flex;align-items:center;gap:12px;color:#EDF0F7!important;text-decoration:none!important;font-size:15px;font-weight:500;letter-spacing:-.3px}
 .brand-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#BAA3E515;border:1px solid #BAA3E530;color:#BAA3E5;font:600 18px 'Space Grotesk',sans-serif;letter-spacing:-1px}
-.brand-section{color:#8DBACB;font-weight:400}
 .preview-tag{display:inline-flex;align-items:center;gap:8px;background:#8DBACB0B;border:1px solid #8DBACB30;border-radius:20px;padding:6px 11px;color:#8DBACB;font-size:11px;font-weight:500;white-space:nowrap}
 .preview-tag>span{width:5px;height:5px;background:#8DBACB;border-radius:50%}
 .studio-intro{padding:30px 0 28px}
@@ -36,14 +35,11 @@ html,body{background:#0B1020!important;color:#EDF0F7!important}
 /* 01 Your voice */
 #recording{border:1px solid #BFC8DA18!important;border-radius:12px!important;background:#0B1324!important;overflow:hidden!important}
 #recording .icon-wrap{color:#8DBACB!important}
-#tips-box{background:#0D1526;border:1px solid #BFC8DA24;border-radius:12px;padding:13px 14px;font-size:12px;line-height:1.7;color:#BFC8DA}
-#tips-box strong{display:block;color:#EDF0F7;font-weight:500;margin-bottom:4px}
-#tips-box q{color:#EDF0F7;quotes:'“' '”'}
 #analyse-button{min-height:48px!important;font-size:13px!important;font-weight:600!important;letter-spacing:.1px!important;box-shadow:0 4px 18px #BAA3E514!important;transition:background .15s,box-shadow .15s!important}
 #analyse-button:hover{box-shadow:0 4px 22px #BAA3E529!important}
 #analyse-button:disabled{box-shadow:none!important;opacity:.55}
 
-/* 02 What the networks hear */
+/* 02 Predicted emotion */
 .verdicts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
 .verdict{background:#0D1526;border:1px solid #BFC8DA24;border-radius:12px;padding:13px 14px;display:flex;flex-direction:column;gap:2px}
 .verdict-model{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:500;color:#BFC8DA}
@@ -65,7 +61,7 @@ html,body{background:#0B1020!important;color:#EDF0F7!important}
 .bar{display:block;height:100%;background:var(--series);border-radius:0 4px 4px 0;transition:width .35s ease}
 .bar-value{padding-left:6px;font-size:10px;line-height:1;color:#BFC8DA;font-variant-numeric:tabular-nums;white-space:nowrap}
 
-/* 03 What the networks see */
+/* 03 Log-mel spectrogram */
 #spectrogram-panel{margin-top:22px}
 #spectrogram-plot{border:1px solid #BFC8DA18!important;border-radius:12px!important;background:#10182A!important;min-height:200px;overflow-x:auto!important}
 #spectrogram-plot{width:100%!important}#spectrogram-plot .matplotlib{display:block!important;width:100%!important}#spectrogram-plot img{display:block;width:100%!important;min-width:620px;height:auto!important;object-fit:contain!important}
@@ -88,7 +84,6 @@ html,body{background:#0B1020!important;color:#EDF0F7!important}
 /* Footer */
 .studio-footer{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding:20px 0 12px;color:#8C98B0;font-size:11px;line-height:1.8}
 .studio-footer>span:last-child{text-align:right}
-.footer-dot{color:#8DBACB;margin:0 6px}
 .studio-footer a{color:#BAA3E5!important;text-decoration:none!important}.studio-footer a:hover{color:#E0D4F8!important}
 .license-note{display:block;font-size:10px;color:#8C98B0;margin-top:2px}
 .gradio-container footer{display:none!important}
@@ -96,5 +91,5 @@ html,body{background:#0B1020!important;color:#EDF0F7!important}
 
 .gradio-container button:focus-visible,.gradio-container input:focus-visible,.gradio-container textarea:focus-visible{outline:2px solid #BAA3E5!important;outline-offset:2px}
 @media(max-width:900px){.studio-panel{padding:18px!important}#studio-workspace{gap:18px}#result-panel{min-width:min(100%,390px)!important}}
-@media(max-width:650px){.studio-header{padding:18px 0}.brand-section{display:none}.studio-intro{padding:25px 0}.studio-intro h1{font-size:34px!important}.studio-panel{min-width:0!important;flex-basis:100%!important;padding:16px!important}.verdict-emotion{font-size:22px}.format-tag{display:none}.bar-row{grid-template-columns:70px 1fr;gap:8px}#spectrogram-panel{margin-top:18px}.studio-footer{flex-direction:column;gap:8px}.studio-footer>span:last-child{text-align:left}}
+@media(max-width:650px){.studio-header{padding:18px 0}.studio-intro{padding:25px 0}.studio-intro h1{font-size:34px!important}.studio-panel{min-width:0!important;flex-basis:100%!important;padding:16px!important}.verdict-emotion{font-size:22px}.format-tag{display:none}.bar-row{grid-template-columns:70px 1fr;gap:8px}#spectrogram-panel{margin-top:18px}.studio-footer{flex-direction:column;gap:8px}.studio-footer>span:last-child{text-align:left}}
 @media(prefers-reduced-motion:reduce){#analyse-button,.bar{transition:none!important}}
