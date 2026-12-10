@@ -20,7 +20,7 @@ RIPPER.
 | E3 | CNN from scratch and transfer learning, one training loop | Done |
 | E4 | Evaluation on unseen speakers and the model bundle | Done |
 | E5 | Demo: record, see the spectrogram, get a prediction | Done |
-| E6 | Deployment on Hugging Face Spaces | Planned |
+| E6 | Deployment on Hugging Face Spaces | In progress |
 | E7 | Final README: method, results, who did what | Planned |
 
 ## Quick start
@@ -135,11 +135,32 @@ layer, under the waveform that layer received. The page keeps the look of the
 It runs the networks in one short step that a ZeroGPU Space can move to its
 GPU, and reads the audio and draws on the CPU.
 
+## Deployment
+
+The live demo is a Hugging Face Space on ZeroGPU. `deploy/space/` holds its
+files: `app.py`, the `requirements.txt` that installs this package from a
+pinned commit, and the Space card. The bundles live in a model repository whose
+card is `deploy/model/README.md`. With the bundles in `bundles/` and
+`uv run hf auth login` done once:
+
+```bash
+uv run hf repos create JoaoK90/voice-emotion-cnn --public --exist-ok
+uv run hf upload JoaoK90/voice-emotion-cnn bundles .
+uv run hf upload JoaoK90/voice-emotion-cnn deploy/model/README.md README.md
+uv run hf repos create spaces/JoaoK90/Voice_Emotion_Recognition --type space --sdk gradio --flavor zero-a10g --public --exist-ok
+uv run hf upload JoaoK90/Voice_Emotion_Recognition deploy/space . --repo-type space
+```
+
+ZeroGPU runs PyTorch up to 2.13, so the Space pins 2.13 while development uses
+2.14; the test suite passes on both. After a change to the package, move the
+commit pinned in `deploy/space/requirements.txt` and upload the Space again.
+
 ## Project layout
 
 ```text
 bundles/             model bundles for the demo (ignored by git)
 configs/             experiment values (YAML), validated by voice_emotion.config
+deploy/              the Hugging Face Space and the card of its model repository
 docs/                architecture and the contracts between stages
 reports/             cross-validation tables and confusion matrices
 runs/                one folder per training run (ignored by git)
