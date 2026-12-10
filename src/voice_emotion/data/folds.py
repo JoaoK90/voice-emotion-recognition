@@ -3,10 +3,19 @@
 import itertools
 import random
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from typing import NamedTuple
 
 from voice_emotion.corpora import Corpus
-from voice_emotion.data.records import FoldAssignment, Gender, Speaker
+from voice_emotion.data.records import Clip, FoldAssignment, Gender, Speaker
+
+
+class Split(NamedTuple):
+    """The clips of one cross-validation round."""
+
+    train: list[Clip]
+    validation: list[Clip]
+    test: list[Clip]
 
 
 def assign_folds(speakers: Sequence[Speaker], n_folds: int, seed: int) -> list[FoldAssignment]:
@@ -43,3 +52,23 @@ def assign_folds(speakers: Sequence[Speaker], n_folds: int, seed: int) -> list[F
             for speaker in group
         ]
     return sorted(dealt, key=lambda assignment: assignment.id)
+
+
+def split_clips(
+    clips: Sequence[Clip], folds: Mapping[str, int], test_fold: int, n_folds: int
+) -> Split:
+    """Round ``test_fold``: test on that fold, validate on the next one, train on the rest.
+
+    The validation fold wraps around, so round 4 of 5 validates on fold 0.
+    Each speaker has one fold, so no voice is ever in two parts of a split.
+    """
+    if not 0 <= test_fold < n_folds:
+        msg = f"test fold {test_fold} is outside 0..{n_folds - 1}"
+        raise ValueError(msg)
+    validation_fold = (test_fold + 1) % n_folds
+    split = Split([], [], [])
+    for clip in clips:
+        fold = folds[clip.speaker]
+        part = {test_fold: split.test, validation_fold: split.validation}.get(fold, split.train)
+        part.append(clip)
+    return split

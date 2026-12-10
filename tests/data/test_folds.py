@@ -1,12 +1,13 @@
 from collections import Counter
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 
 from voice_emotion.corpora import Corpus
 from voice_emotion.data import ravdess
-from voice_emotion.data.folds import assign_folds
-from voice_emotion.data.records import Gender, Speaker
+from voice_emotion.data.folds import assign_folds, split_clips
+from voice_emotion.data.records import Clip, Gender, Speaker
+from voice_emotion.emotions import Emotion
 
 
 @pytest.fixture
@@ -63,3 +64,44 @@ def test_repeated_speaker_ids_are_rejected(speakers: list[Speaker]) -> None:
 def test_too_few_speakers_are_rejected(speakers: list[Speaker]) -> None:
     with pytest.raises(ValueError, match="cannot fill 5 folds"):
         assign_folds(speakers[:4], n_folds=5, seed=0)
+
+
+def _clip(speaker: str) -> Clip:
+    return Clip(
+        path=PurePosixPath(f"{speaker}.wav"),
+        corpus=Corpus.RAVDESS,
+        speaker=speaker,
+        emotion=Emotion.ANGER,
+    )
+
+
+@pytest.mark.parametrize(("test_fold", "validation_fold"), [(0, 1), (3, 4), (4, 0)])
+def test_split_tests_on_one_fold_and_validates_on_the_next(
+    test_fold: int, validation_fold: int
+) -> None:
+    folds = {f"s{fold}": fold for fold in range(5)}
+    clips = [_clip(speaker) for speaker in folds]
+
+    split = split_clips(clips, folds, test_fold, n_folds=5)
+
+    assert [clip.speaker for clip in split.test] == [f"s{test_fold}"]
+    assert [clip.speaker for clip in split.validation] == [f"s{validation_fold}"]
+    assert len(split.train) == 3
+
+
+def test_split_never_puts_a_speaker_in_two_parts(speakers: list[Speaker]) -> None:
+    folds = {fold.id: fold.fold for fold in assign_folds(speakers, n_folds=5, seed=0)}
+    clips = [_clip(speaker.id) for speaker in speakers for _ in range(3)]
+
+    for test_fold in range(5):
+        parts = [
+            {clip.speaker for clip in part} for part in split_clips(clips, folds, test_fold, 5)
+        ]
+        assert sum(len(part) for part in parts) == len(speakers)
+        assert set.union(*parts) == {speaker.id for speaker in speakers}
+
+
+@pytest.mark.parametrize("test_fold", [-1, 5])
+def test_split_refuses_a_fold_that_does_not_exist(test_fold: int) -> None:
+    with pytest.raises(ValueError, match=r"outside 0\.\.4"):
+        split_clips([], {}, test_fold, n_folds=5)

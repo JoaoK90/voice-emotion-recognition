@@ -114,8 +114,8 @@ files = ["src", "tests"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-# Neither ships type information.
-module = ["soundfile", "librosa"]
+# None of these ships type information.
+module = ["soundfile", "librosa", "torchvision.*"]
 ignore_missing_imports = true
 
 [tool.pydantic-mypy]

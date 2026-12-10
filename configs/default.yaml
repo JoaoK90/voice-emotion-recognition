@@ -20,5 +20,39 @@ augment:               # SpecAugment, training only (slide 17)
   time_masks: 2
   max_frames: 30       # widest time stripe: 0.3 s
 
+training:
+  device: cuda         # or cpu
+  mixed_precision: true
+  batch_size: 64
+  max_epochs: 60
+  patience: 12         # epochs without a better validation UAR before stopping
+  weight_decay: 1.0e-4
+  balance_classes: true
+  seed: 0
+  runs_dir: runs
+
+models:                # train one with: voice-emotion train --model m1
+  m1:                  # slide 17, about 1.2 M parameters
+    architecture: scratch_cnn
+    learning_rate: 1.0e-3
+    channels: [32, 64, 128, 256]
+    dropout: 0.3
+  m2:                  # slide 18: frozen ImageNet backbone, only the head learns
+    architecture: resnet18
+    learning_rate: 1.0e-3
+    pretrained: true
+    freeze_backbone: true
+  m2_finetuned:        # the same network with every layer trained
+    architecture: resnet18
+    learning_rate: 3.0e-4
+    pretrained: true
+    freeze_backbone: false
+  m3:                  # slide 19
+    architecture: dilated_cnn
+    learning_rate: 1.0e-3
+    channels: 64
+    dilations: [1, 2, 4, 8, 16, 32]
+    dropout: 0.3
+
 # The six emotions that RAVDESS and CREMA-D share. Order defines class indices.
 labels: [anger, disgust, fear, happiness, neutral, sadness]

@@ -54,4 +54,7 @@ below.
 | Speaker folds | `splits/speaker_folds.csv`: one row per speaker (id, corpus, gender, fold), written once by `voice-emotion make-folds` and committed | `tests/data/test_folds.py` |
 | Clip list | `data.prepare.list_clips(config)`: every downloaded clip with a configured emotion, its path relative to `data.root`; a speaker without a fold is an error | `tests/data/test_prepare.py` |
 | Model bundle | Weights plus `model_card.json` (architecture, labels, feature config, metrics, git commit), written and read only by `voice_emotion.bundle` | E4 round-trip test |
+| Model | `models.build_model(config, name)`: an `EmotionNet` (`LogMel`, SpecAugment, backbone) mapping waveforms `[batch, samples]` of any length to class scores `[batch, labels]`; `front_end` gives the image it classifies | `tests/models/test_models.py` |
+| Split | `data.folds.split_clips`: test fold `k`, validation fold `k + 1` (mod `n_folds`), training on the rest | `tests/data/test_folds.py` |
+| Run folder | `runs/<time>-<model>-fold<k>/`: `config.yaml`, `run.json`, `history.csv`, `metrics.json`, `predictions.csv`, `probabilities.npy`, `weights.pt`; written only by `voice_emotion.training.runs` | `tests/training/test_train.py` |
 | Prediction | A float32 mono waveform at 16 kHz, at least 1 s long, gives probabilities in label order and the log-mel image | E4 and E5 tests |

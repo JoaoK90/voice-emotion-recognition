@@ -7,7 +7,7 @@ from the directory the commands run in, which is the repository root.
 """
 
 from pathlib import Path
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 import yaml
 from pydantic import (
@@ -15,7 +15,9 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    NonNegativeFloat,
     NonNegativeInt,
+    PositiveFloat,
     PositiveInt,
     model_validator,
 )
@@ -115,12 +117,73 @@ class AugmentConfig(_ConfigModel):
     max_frames: PositiveInt
 
 
+class TrainingConfig(_ConfigModel):
+    """The one training loop that every model goes through."""
+
+    # "cuda" fails loudly when no GPU is visible instead of silently using the CPU.
+    device: Literal["cuda", "cpu"]
+    # bfloat16 for the convolutions; the log-mel layer always runs in float32.
+    mixed_precision: bool
+    batch_size: PositiveInt
+    max_epochs: PositiveInt
+    # Stop after this many epochs without a better validation UAR.
+    patience: PositiveInt
+    weight_decay: NonNegativeFloat
+    # Weigh the loss of each class by the inverse of its frequency in training.
+    balance_classes: bool
+    seed: int
+    # Every run writes a folder here. Git ignores it.
+    runs_dir: Path
+
+
+class _ModelConfig(_ConfigModel):
+    learning_rate: PositiveFloat
+
+
+class ScratchCnnConfig(_ModelConfig):
+    """Model 1 (slide 17): blocks of two 3x3 convolutions and a 2x2 max-pooling."""
+
+    architecture: Literal["scratch_cnn"]
+    # Output channels of each block. Slide 17 uses four: 32, 64, 128, 256.
+    channels: Annotated[tuple[PositiveInt, ...], Field(min_length=1)]
+    dropout: Annotated[float, Field(ge=0, lt=1)]
+
+
+class ResNetConfig(_ModelConfig):
+    """Model 2 (slide 18): ResNet-18 with a new head for our classes."""
+
+    architecture: Literal["resnet18"]
+    # Start from the ImageNet weights. Tests turn this off to avoid a download.
+    pretrained: bool
+    # Train only the new head (slide 18), or fine-tune the whole network.
+    freeze_backbone: bool
+
+
+class DilatedCnnConfig(_ModelConfig):
+    """Model 3 (slide 19): dilated convolutions along time, no pooling in time."""
+
+    architecture: Literal["dilated_cnn"]
+    channels: PositiveInt
+    # One residual block per rate. 1, 2, 4, 8, 16, 32 see about 1.3 s.
+    dilations: Annotated[tuple[PositiveInt, ...], Field(min_length=1)]
+    dropout: Annotated[float, Field(ge=0, lt=1)]
+
+
+ModelConfig = ScratchCnnConfig | ResNetConfig | DilatedCnnConfig
+
+
 class Config(_ConfigModel):
     """Root of a ``configs/*.yaml`` file."""
 
     data: DataConfig
     features: FeatureConfig
     augment: AugmentConfig
+    training: TrainingConfig
+    # The models that ``voice-emotion train --model NAME`` can train, by name.
+    models: Annotated[
+        dict[str, Annotated[ModelConfig, Field(discriminator="architecture")]],
+        Field(min_length=1),
+    ]
     # Classes of the experiment. Their order defines the class indices.
     labels: Annotated[tuple[Emotion, ...], Field(min_length=2), AfterValidator(_no_repeats)]
 
