@@ -7,9 +7,18 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
+    "numpy>=2.3",
     "pydantic>=2.11",
     "pyyaml>=6.0",
+    "scipy>=1.16",
+    "soundfile>=0.13",
 ]
+
+# PyTorch comes from its own index, so pick the build with an extra:
+# `uv sync --extra cu130` on an NVIDIA GPU, `uv sync --extra cpu` anywhere else.
+[project.optional-dependencies]
+cpu = ["torch>=2.14,<2.15", "torchvision>=0.29,<0.30"]
+cu130 = ["torch>=2.14,<2.15", "torchvision>=0.29,<0.30"]
 
 [project.scripts]
 voice-emotion = "voice_emotion.cli:main"
@@ -22,7 +31,32 @@ dev = [
     "pytest-cov>=7.0",
     "ruff>=0.17",
     "types-pyyaml>=6.0",
+    "librosa>=0.11", # reference that the log-mel layer is tested against
+    "scipy-stubs>=1.16",
 ]
+
+[tool.uv]
+conflicts = [[{ extra = "cpu" }, { extra = "cu130" }]]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu130", extra = "cu130" },
+]
+torchvision = [
+    { index = "pytorch-cpu", extra = "cpu" },
+    { index = "pytorch-cu130", extra = "cu130" },
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
 
 [build-system]
 requires = ["hatchling>=1.27"]
@@ -78,6 +112,11 @@ strict = true
 warn_unreachable = true
 files = ["src", "tests"]
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+# Neither ships type information.
+module = ["soundfile", "librosa"]
+ignore_missing_imports = true
 
 [tool.pydantic-mypy]
 init_forbid_extra = true

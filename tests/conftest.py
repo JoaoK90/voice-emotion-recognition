@@ -1,8 +1,12 @@
 from pathlib import Path
 
+import numpy as np
 import pytest
+import soundfile
+from numpy.typing import NDArray
 
 from voice_emotion.config import Config, load_config
+from voice_emotion.data import prepare
 
 DEFAULT_CONFIG = Path(__file__).parents[1] / "configs" / "default.yaml"
 
@@ -49,3 +53,25 @@ def fake_corpora(tmp_config: Config) -> Config:
             path.touch()
     (raw / "crema_d" / "VideoDemographics.csv").write_text(CREMA_D_DEMOGRAPHICS, encoding="utf-8")
     return tmp_config
+
+
+def tone(seconds: float, sample_rate: int, hz: float = 440.0) -> NDArray[np.float32]:
+    """A sine at half of full scale, the stand-in for speech in signal tests."""
+    t = np.arange(round(seconds * sample_rate)) / sample_rate
+    return (0.5 * np.sin(2 * np.pi * hz * t)).astype(np.float32)
+
+
+@pytest.fixture
+def audio_corpora(fake_corpora: Config) -> Config:
+    """``fake_corpora`` with real audio: RAVDESS at 48 kHz stereo, CREMA-D at 16 kHz mono.
+
+    The clips have different lengths so tests can tell them apart.
+    """
+    raw = fake_corpora.data.root / "raw"
+    for seconds, name in enumerate(RAVDESS_FILES, start=1):
+        stereo = np.stack([tone(seconds, 48_000)] * 2, axis=1)
+        soundfile.write(raw / "ravdess" / name, stereo, 48_000)
+    for seconds, name in enumerate(CREMA_D_FILES, start=1):
+        soundfile.write(raw / "crema_d" / name, tone(seconds + 0.5, 16_000), 16_000)
+    prepare.make_folds(fake_corpora)
+    return fake_corpora

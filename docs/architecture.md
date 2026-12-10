@@ -36,7 +36,7 @@ below.
 |---|---|---|---|
 | Domain | `config`, `emotions`, `corpora` | Typed configuration, emotion and corpus names | E0, E1 |
 | Data | `data` | Corpus downloads and readers, clip list, speaker folds | E1 |
-| Signal | `audio`, `features` | Loading and resampling, the `LogMel` layer, augmentation | E2 |
+| Signal | `audio`, `waveforms`, `features`, `augment` | Loading and resampling, the audio cache, the `LogMel` layer, SpecAugment | E2 |
 | Models | `models` | CNN from scratch, ResNet-18 transfer, optional dilated CNN, one registry | E3 |
 | Experiments | `training`, `evaluation` | One training loop for every model, metrics, reports | E3, E4 |
 | Delivery | `bundle`, `cli`, `app/` | Model bundle format, command line, Gradio demo | E4 to E6 |
@@ -47,7 +47,10 @@ below.
 |---|---|---|
 | Configuration | `configs/*.yaml`, validated by `voice_emotion.config.Config`, no defaults in code | `tests/test_config.py` |
 | Labels | `Config.labels`; a label's position is its class index | `tests/test_config.py` |
-| Training image | 64 mel bands x 301 frames: a 3 s clip at 16 kHz, 25 ms window, 10 ms hop | `tests/test_config.py`, E2 shape test |
+| Training image | 64 mel bands x 301 frames: a 3 s clip at 16 kHz, 25 ms window, 10 ms hop | `tests/test_config.py`, `tests/test_features.py` |
+| Waveform | Mono float32 in [-1, 1] at `features.sample_rate`, as `audio.load_audio` returns it | `tests/test_audio.py` |
+| Audio cache | `data/cache/audio-<rate>hz/`: `samples.npy` (int16, all clips end to end) and `index.csv` (path, start, length), written by `voice-emotion cache-audio` and read only by `voice_emotion.waveforms` | `tests/test_waveforms.py` |
+| Log-mel image | `features.LogMel`: `[batch, samples]` to `[batch, n_mels, 1 + samples // hop]`, standardised per image, float32, no saved state; matches librosa | `tests/test_features.py` |
 | Speaker folds | `splits/speaker_folds.csv`: one row per speaker (id, corpus, gender, fold), written once by `voice-emotion make-folds` and committed | `tests/data/test_folds.py` |
 | Clip list | `data.prepare.list_clips(config)`: every downloaded clip with a configured emotion, its path relative to `data.root`; a speaker without a fold is an error | `tests/data/test_prepare.py` |
 | Model bundle | Weights plus `model_card.json` (architecture, labels, feature config, metrics, git commit), written and read only by `voice_emotion.bundle` | E4 round-trip test |

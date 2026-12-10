@@ -14,5 +14,11 @@ features:              # slide 9
   hop_ms: 10           # STFT step: 160 samples, so 301 frames per clip
   n_mels: 64           # mel bands, so each clip is a 64 x 301 image
 
+augment:               # SpecAugment, training only (slide 17)
+  freq_masks: 2
+  max_mel_bands: 8     # widest frequency stripe
+  time_masks: 2
+  max_frames: 30       # widest time stripe: 0.3 s
+
 # The six emotions that RAVDESS and CREMA-D share. Order defines class indices.
 labels: [anger, disgust, fear, happiness, neutral, sadness]

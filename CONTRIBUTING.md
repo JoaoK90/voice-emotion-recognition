@@ -6,8 +6,9 @@ ones; the reviewer of each pull request enforces the rest.
 ## Setup
 
 1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/).
-2. Run `uv sync`. It creates `.venv` with Python 3.12 and the exact versions
-   pinned in `uv.lock`.
+2. Run `uv sync --extra cu130` on a machine with an NVIDIA GPU, or
+   `uv sync --extra cpu` anywhere else. It creates `.venv` with Python 3.12,
+   the matching PyTorch build and the exact versions pinned in `uv.lock`.
 3. Run `uv run pre-commit install`, so every commit is formatted and linted.
 
 | Task | Command |

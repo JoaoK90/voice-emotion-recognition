@@ -16,7 +16,7 @@ RIPPER.
 |---|---|---|
 | E0 | Repository foundation: package, typed config, tooling, CI | Done |
 | E1 | Corpora and speaker-independent folds | Done |
-| E2 | Audio loading and the log-mel front-end | Planned |
+| E2 | Audio loading and the log-mel front-end | Done |
 | E3 | CNN from scratch and transfer learning, one training loop | Planned |
 | E4 | Evaluation on unseen speakers and the model bundle | Planned |
 | E5 | Demo: record, see the spectrogram, get a prediction | Planned |
@@ -31,7 +31,8 @@ also installs the right Python version.
 ```bash
 git clone https://github.com/JoaoK90/voice-emotion-recognition.git
 cd voice-emotion-recognition
-uv sync                     # create .venv with the pinned dependencies
+uv sync --extra cu130       # pinned dependencies, PyTorch for NVIDIA GPUs
+                            # (use --extra cpu on a machine without one)
 uv run pre-commit install   # format and lint every commit
 uv run pytest               # run the tests
 ```
@@ -46,6 +47,7 @@ and sadness.
 
 ```bash
 uv run voice-emotion prepare-data   # download both corpora into data/ and check every clip
+uv run voice-emotion cache-audio    # decode and resample every clip once (about 0.8 GB)
 ```
 
 No speaker appears in two splits. `splits/speaker_folds.csv` assigns each of

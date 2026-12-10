@@ -9,6 +9,7 @@ import logging
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
+from voice_emotion import waveforms
 from voice_emotion.config import Config, load_config
 from voice_emotion.data import prepare
 
@@ -20,6 +21,10 @@ COMMANDS: dict[str, tuple[Callable[[Config], None], str]] = {
     "make-folds": (
         prepare.make_folds,
         "Assign speakers to folds and write the folds file (run once, then commit it).",
+    ),
+    "cache-audio": (
+        waveforms.cache_audio,
+        "Decode and resample every clip once into data/cache, for fast training.",
     ),
 }
 

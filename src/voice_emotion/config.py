@@ -10,7 +10,15 @@ from pathlib import Path
 from typing import Annotated, Self
 
 import yaml
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, PositiveInt, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    NonNegativeInt,
+    PositiveInt,
+    model_validator,
+)
 
 from voice_emotion.corpora import Corpus
 from voice_emotion.emotions import Emotion
@@ -95,11 +103,24 @@ class FeatureConfig(_ConfigModel):
         return self.n_mels, 1 + self.clip_samples // self.hop_samples
 
 
+class AugmentConfig(_ConfigModel):
+    """SpecAugment, applied to the log-mel image during training only (slide 17).
+
+    Each mask hides a stripe of random width, from zero up to the given maximum.
+    """
+
+    freq_masks: NonNegativeInt
+    max_mel_bands: PositiveInt
+    time_masks: NonNegativeInt
+    max_frames: PositiveInt
+
+
 class Config(_ConfigModel):
     """Root of a ``configs/*.yaml`` file."""
 
     data: DataConfig
     features: FeatureConfig
+    augment: AugmentConfig
     # Classes of the experiment. Their order defines the class indices.
     labels: Annotated[tuple[Emotion, ...], Field(min_length=2), AfterValidator(_no_repeats)]
 
