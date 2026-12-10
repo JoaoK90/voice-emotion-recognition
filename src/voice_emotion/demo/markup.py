@@ -20,10 +20,7 @@ from voice_emotion.emotions import Emotion
 
 REPOSITORY = "https://github.com/JoaoK90/voice-emotion-recognition"
 ANALYSE = "Analyse emotion"
-WAITING = (
-    f"Record or upload a sentence of {MIN_SECONDS:g} to {MAX_SECONDS:g} s, "
-    f"then press **{ANALYSE}**."
-)
+WAITING = f"Record or upload a sentence of {MIN_SECONDS:g} to {MAX_SECONDS:g} s."
 FAILED = "The last analysis stopped. Try another recording."
 # One colour per network, best first.
 SERIES = ("#A07CF0", "#1E9E8E")
