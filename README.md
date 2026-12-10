@@ -147,7 +147,7 @@ card is `deploy/model/README.md`. With the bundles in `bundles/` and
 uv run hf repos create JoaoK90/voice-emotion-cnn --public --exist-ok
 uv run hf upload JoaoK90/voice-emotion-cnn bundles .
 uv run hf upload JoaoK90/voice-emotion-cnn deploy/model/README.md README.md
-uv run hf repos create spaces/JoaoK90/Voice_Emotion_Recognition --type space --sdk gradio --flavor zero-a10g --public --exist-ok
+uv run hf repos create JoaoK90/Voice_Emotion_Recognition --type space --sdk gradio --flavor zero-a10g --public --exist-ok
 uv run hf upload JoaoK90/Voice_Emotion_Recognition deploy/space . --repo-type space
 ```
 
