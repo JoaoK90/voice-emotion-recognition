@@ -20,7 +20,7 @@ the evaluation share all preprocessing and inference code.
 ## Data flow
 
 ```text
-corpora ──E1──▶ clip table + speaker folds
+corpora ──E1──▶ clip list + speaker folds
         ──E2──▶ 16 kHz mono waveforms
                 ──E3──▶ model = LogMel ▸ CNN
                         ──E4──▶ metrics on unseen speakers
@@ -34,8 +34,8 @@ below.
 
 | Layer | Modules | Owns | Stage |
 |---|---|---|---|
-| Domain | `config`, `emotions` | Typed configuration, emotion vocabulary | E0 |
-| Data | `data` | Corpus readers, clip table, speaker folds | E1 |
+| Domain | `config`, `emotions`, `corpora` | Typed configuration, emotion and corpus names | E0, E1 |
+| Data | `data` | Corpus downloads and readers, clip list, speaker folds | E1 |
 | Signal | `audio`, `features` | Loading and resampling, the `LogMel` layer, augmentation | E2 |
 | Models | `models` | CNN from scratch, ResNet-18 transfer, optional dilated CNN, one registry | E3 |
 | Experiments | `training`, `evaluation` | One training loop for every model, metrics, reports | E3, E4 |
@@ -48,6 +48,7 @@ below.
 | Configuration | `configs/*.yaml`, validated by `voice_emotion.config.Config`, no defaults in code | `tests/test_config.py` |
 | Labels | `Config.labels`; a label's position is its class index | `tests/test_config.py` |
 | Training image | 64 mel bands x 301 frames: a 3 s clip at 16 kHz, 25 ms window, 10 ms hop | `tests/test_config.py`, E2 shape test |
-| Speaker folds | Each speaker belongs to exactly one fold | E1 test |
+| Speaker folds | `splits/speaker_folds.csv`: one row per speaker (id, corpus, gender, fold), written once by `voice-emotion make-folds` and committed | `tests/data/test_folds.py` |
+| Clip list | `data.prepare.list_clips(config)`: every downloaded clip with a configured emotion, its path relative to `data.root`; a speaker without a fold is an error | `tests/data/test_prepare.py` |
 | Model bundle | Weights plus `model_card.json` (architecture, labels, feature config, metrics, git commit), written and read only by `voice_emotion.bundle` | E4 round-trip test |
 | Prediction | A float32 mono waveform at 16 kHz, at least 1 s long, gives probabilities in label order and the log-mel image | E4 and E5 tests |

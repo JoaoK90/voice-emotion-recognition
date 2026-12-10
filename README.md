@@ -15,7 +15,7 @@ RIPPER.
 | Stage | Scope | Status |
 |---|---|---|
 | E0 | Repository foundation: package, typed config, tooling, CI | Done |
-| E1 | Corpora and speaker-independent folds | Planned |
+| E1 | Corpora and speaker-independent folds | Done |
 | E2 | Audio loading and the log-mel front-end | Planned |
 | E3 | CNN from scratch and transfer learning, one training loop | Planned |
 | E4 | Evaluation on unseen speakers and the model bundle | Planned |
@@ -36,11 +36,29 @@ uv run pre-commit install   # format and lint every commit
 uv run pytest               # run the tests
 ```
 
+## Data
+
+Two public corpora of acted English speech, about 1 GB in total:
+[RAVDESS](https://zenodo.org/records/1188976) (24 actors, CC BY-NC-SA 4.0) and
+[CREMA-D](https://github.com/CheyneyComputerScience/CREMA-D) (91 actors, ODbL).
+We keep the six emotions they share: anger, disgust, fear, happiness, neutral
+and sadness.
+
+```bash
+uv run voice-emotion prepare-data   # download both corpora into data/ and check every clip
+```
+
+No speaker appears in two splits. `splits/speaker_folds.csv` assigns each of
+the 115 speakers to one of five folds, balanced by corpus and gender. It was
+written once with `uv run voice-emotion make-folds` and is versioned, so every
+machine uses the same split.
+
 ## Project layout
 
 ```text
 configs/             experiment values (YAML), validated by voice_emotion.config
 docs/                architecture and the contracts between stages
+splits/              speaker folds, versioned so every machine uses the same split
 src/voice_emotion/   the library: every stage adds its module here
 tests/               pytest suite, synthetic data only
 ```

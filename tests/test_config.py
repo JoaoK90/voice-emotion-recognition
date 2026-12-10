@@ -3,10 +3,9 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from voice_emotion.config import Config, FeatureConfig, load_config
+from voice_emotion.config import Config, DataConfig, FeatureConfig, load_config
+from voice_emotion.corpora import Corpus
 from voice_emotion.emotions import Emotion
-
-DEFAULT_CONFIG = Path(__file__).parents[1] / "configs" / "default.yaml"
 
 SLIDE_FEATURES: dict[str, object] = {
     "sample_rate": 16_000,
@@ -15,10 +14,17 @@ SLIDE_FEATURES: dict[str, object] = {
     "hop_ms": 10,
     "n_mels": 64,
 }
+DATA: dict[str, object] = {
+    "root": "data",
+    "corpora": ["ravdess", "crema_d"],
+    "folds_file": "splits/speaker_folds.csv",
+    "n_folds": 5,
+    "seed": 0,
+}
 
 
-def test_default_config_matches_the_slide_contract() -> None:
-    features = load_config(DEFAULT_CONFIG).features
+def test_default_config_matches_the_slide_contract(default_config: Config) -> None:
+    features = default_config.features
 
     assert features.input_shape == (64, 301)
     assert (features.clip_samples, features.window_samples, features.hop_samples) == (
@@ -28,8 +34,10 @@ def test_default_config_matches_the_slide_contract() -> None:
     )
 
 
-def test_default_labels_are_the_six_shared_emotions_in_index_order() -> None:
-    assert load_config(DEFAULT_CONFIG).labels == (
+def test_default_labels_are_the_six_shared_emotions_in_index_order(
+    default_config: Config,
+) -> None:
+    assert default_config.labels == (
         Emotion.ANGER,
         Emotion.DISGUST,
         Emotion.FEAR,
@@ -37,6 +45,14 @@ def test_default_labels_are_the_six_shared_emotions_in_index_order() -> None:
         Emotion.NEUTRAL,
         Emotion.SADNESS,
     )
+
+
+def test_default_data_uses_both_corpora_and_five_folds(default_config: Config) -> None:
+    data = default_config.data
+
+    assert data.corpora == (Corpus.RAVDESS, Corpus.CREMA_D)
+    assert data.n_folds == 5
+    assert data.folds_file == Path("splits/speaker_folds.csv")
 
 
 @pytest.mark.parametrize(
@@ -58,6 +74,20 @@ def test_feature_config_rejects_inconsistent_values(
 
 
 @pytest.mark.parametrize(
+    ("override", "error"),
+    [
+        pytest.param({"n_folds": 2}, "greater than or equal to 3", id="too few folds"),
+        pytest.param({"corpora": []}, "at least 1 item", id="no corpus"),
+        pytest.param({"corpora": ["ravdess", "ravdess"]}, "must not repeat", id="repeated corpus"),
+        pytest.param({"corpora": ["emodb"]}, "Input should be", id="unknown corpus"),
+    ],
+)
+def test_data_config_rejects_invalid_values(override: dict[str, object], error: str) -> None:
+    with pytest.raises(ValidationError, match=error):
+        DataConfig.model_validate(DATA | override)
+
+
+@pytest.mark.parametrize(
     ("labels", "error"),
     [
         pytest.param(["anger", "boredom"], "Input should be", id="unknown emotion"),
@@ -67,7 +97,7 @@ def test_feature_config_rejects_inconsistent_values(
 )
 def test_config_rejects_invalid_labels(labels: list[str], error: str) -> None:
     with pytest.raises(ValidationError, match=error):
-        Config.model_validate({"features": SLIDE_FEATURES, "labels": labels})
+        Config.model_validate({"data": DATA, "features": SLIDE_FEATURES, "labels": labels})
 
 
 def test_load_config_names_a_missing_section(tmp_path: Path) -> None:
