@@ -5,7 +5,7 @@ import torch
 
 from tests.conftest import tone
 from voice_emotion.config import Config, FeatureConfig
-from voice_emotion.features import LogMel, mel_filterbank
+from voice_emotion.features import LogMel, mel_band_centres, mel_filterbank
 
 
 @pytest.fixture
@@ -51,6 +51,13 @@ def test_filterbank_matches_librosa(features: FeatureConfig) -> None:
     )
 
     np.testing.assert_allclose(ours, reference, rtol=1e-4, atol=1e-7)
+
+
+def test_band_centres_match_librosa(features: FeatureConfig) -> None:
+    ours = mel_band_centres(features.sample_rate, features.n_mels)
+    edges = librosa.mel_frequencies(features.n_mels + 2, fmax=features.sample_rate / 2)
+
+    np.testing.assert_allclose(ours, edges[1:-1], rtol=1e-9)
 
 
 def test_images_match_a_librosa_reference(

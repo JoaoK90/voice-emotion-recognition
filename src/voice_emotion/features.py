@@ -41,6 +41,17 @@ def _mel_to_hz(mel: NDArray[np.float64]) -> NDArray[np.float64]:
     return np.where(mel < _LOG_START_MEL, linear, logarithmic)
 
 
+def _band_edges(sample_rate: int, n_mels: int) -> NDArray[np.float64]:
+    # Band i rises from edges[i], peaks at edges[i + 1] and falls to edges[i + 2].
+    top_mel = float(_hz_to_mel(np.array(sample_rate / 2)))
+    return _mel_to_hz(np.linspace(0, top_mel, n_mels + 2))
+
+
+def mel_band_centres(sample_rate: int, n_mels: int) -> NDArray[np.float64]:
+    """Peak frequency in hertz of each mel band, lowest first, for labelling an image."""
+    return _band_edges(sample_rate, n_mels)[1:-1]
+
+
 def mel_filterbank(sample_rate: int, n_fft: int, n_mels: int) -> NDArray[np.float32]:
     """Triangular filters from 0 Hz to the Nyquist frequency, shape ``[n_mels, n_fft // 2 + 1]``.
 
@@ -48,8 +59,7 @@ def mel_filterbank(sample_rate: int, n_fft: int, n_mels: int) -> NDArray[np.floa
     its width in hertz, so a wide high band does not weigh more than a narrow
     low one. This matches ``librosa.filters.mel`` with its default options.
     """
-    top_mel = float(_hz_to_mel(np.array(sample_rate / 2)))
-    edges = _mel_to_hz(np.linspace(0, top_mel, n_mels + 2))
+    edges = _band_edges(sample_rate, n_mels)
     bins = np.linspace(0, sample_rate / 2, n_fft // 2 + 1)
     rising = (bins - edges[:-2, None]) / np.diff(edges)[:-1, None]
     falling = (edges[2:, None] - bins) / np.diff(edges)[1:, None]

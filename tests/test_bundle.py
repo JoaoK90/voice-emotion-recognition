@@ -71,9 +71,10 @@ def test_predict_gives_one_probability_per_label_and_the_log_mel_image(
 
     assert prediction.probabilities.shape == (len(bundle.labels),)
     assert prediction.probabilities.sum() == pytest.approx(1.0, abs=1e-5)
-    # Up to 3 s the image is the padded window; beyond, the whole recording.
-    frames = 1 + max(len(waveform), features.clip_samples) // features.hop_samples
-    assert prediction.image.shape == (features.n_mels, frames)
+    # Up to 3 s the image shows the padded window; beyond, the whole recording.
+    shown = max(len(waveform), features.clip_samples)
+    assert prediction.waveform.shape == (shown,)
+    assert prediction.image.shape == (features.n_mels, 1 + shown // features.hop_samples)
 
 
 @pytest.mark.parametrize(

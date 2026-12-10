@@ -20,6 +20,9 @@ dependencies = [
 [project.optional-dependencies]
 cpu = ["torch>=2.14,<2.15", "torchvision>=0.29,<0.30"]
 cu130 = ["torch>=2.14,<2.15", "torchvision>=0.29,<0.30"]
+demo = [
+    "gradio>=6.33,<7",
+]
 
 [project.scripts]
 voice-emotion = "voice_emotion.cli:main"
@@ -128,7 +131,14 @@ warn_required_dynamic_aliases = true
 testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers", "--strict-config"]
 xfail_strict = true
-filterwarnings = ["error"]
+filterwarnings = [
+    "error",
+    # Gradio 6 opens a new asyncio loop whenever it makes a lock outside a running
+    # loop (gradio.utils.safe_get_lock) and never closes it. The loops and their
+    # sockets are reported when they are collected, often during a later test.
+    "ignore:Exception ignored in. <function BaseEventLoop.__del__:pytest.PytestUnraisableExceptionWarning",
+    "ignore:Exception ignored in. <socket.socket:pytest.PytestUnraisableExceptionWarning",
+]
 
 [tool.coverage.run]
 branch = true

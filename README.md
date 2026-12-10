@@ -19,7 +19,7 @@ RIPPER.
 | E2 | Audio loading and the log-mel front-end | Done |
 | E3 | CNN from scratch and transfer learning, one training loop | Done |
 | E4 | Evaluation on unseen speakers and the model bundle | Done |
-| E5 | Demo: record, see the spectrogram, get a prediction | Planned |
+| E5 | Demo: record, see the spectrogram, get a prediction | Done |
 | E6 | Deployment on Hugging Face Spaces | Planned |
 | E7 | Final README: method, results, who did what | Planned |
 
@@ -31,10 +31,10 @@ also installs the right Python version.
 ```bash
 git clone https://github.com/JoaoK90/voice-emotion-recognition.git
 cd voice-emotion-recognition
-uv sync --extra cu130       # pinned dependencies, PyTorch for NVIDIA GPUs
-                            # (use --extra cpu on a machine without one)
-uv run pre-commit install   # format and lint every commit
-uv run pytest               # run the tests
+uv sync --extra cu130 --extra demo  # pinned dependencies, PyTorch for NVIDIA GPUs
+                                    # (use --extra cpu on a machine without one)
+uv run pre-commit install           # format and lint every commit
+uv run pytest                       # run the tests
 ```
 
 ## Data
@@ -119,7 +119,23 @@ with the best validation UAR, never the best test score, so the test folds stay
 an unbiased estimate. A recording is scored like the evaluation clips, in 3 s
 windows that overlap by half, and the class probabilities are averaged.
 
-## Project layout
+## Demo
+
+![The demo after analysing an angry CREMA-D sentence](docs/demo.png)
+
+```bash
+uv run voice-emotion demo   # serves the bundles in bundles/ at http://127.0.0.1:7860
+```
+
+Record a sentence with the microphone or upload a file of 1 to 30 s. The page
+shows the emotion each network hears, the probability of all six emotions,
+and the log-mel spectrogram the networks classify, drawn by their own first
+layer, under the waveform that layer received. The page keeps the look of the
+[Motion Studio Space](https://huggingface.co/spaces/JoaoK90/Controllable_Human_Motion_Generation).
+It runs the networks in one short step that a ZeroGPU Space can move to its
+GPU, and reads the audio and draws on the CPU.
+
+
 
 ```text
 bundles/             model bundles for the demo (ignored by git)

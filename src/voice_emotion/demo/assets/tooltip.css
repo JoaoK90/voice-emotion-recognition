@@ -1,0 +1,5 @@
+.field-caption{display:flex;align-items:center;gap:7px;font:500 12px/1.5 Inter,sans-serif;color:#BFC8DA;min-height:20px;overflow:visible}
+.help-anchor{display:inline-flex;justify-content:center;align-items:center;width:15px;height:15px;box-sizing:border-box;border:1px solid #8DBACB80;border-radius:50%;font:italic 500 10px Georgia,serif;color:#8DBACB;cursor:help;flex-shrink:0;outline:none}
+.help-anchor:hover,.help-anchor:focus-visible{border-color:#E0D4F8;color:#E0D4F8;box-shadow:0 0 0 2px #BAA3E518}
+.help-tooltip{position:fixed;inset:auto;margin:0;padding:12px 14px;box-sizing:border-box;width:300px;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:auto;border-radius:10px;background:#1B2740;border:1px solid #8DBACB60;box-shadow:0 8px 25px #0007;color:#EDF0F7;font:400 12px/1.7 Inter,sans-serif;pointer-events:none;white-space:normal}
+.help-tooltip::backdrop{background:transparent;pointer-events:none}

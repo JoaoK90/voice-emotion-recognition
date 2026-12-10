@@ -74,6 +74,29 @@ def _bundle(config: Config, args: argparse.Namespace) -> None:
     )
 
 
+def _demo_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--bundles",
+        type=Path,
+        default=Path("bundles"),
+        help="folder with one model bundle per subfolder (default: %(default)s)",
+    )
+    parser.add_argument("--port", type=int, default=7860, help="local port (default: %(default)s)")
+
+
+def _demo(config: Config, args: argparse.Namespace) -> None:
+    del config  # each bundle carries the config of its run
+    # Imported here: Gradio comes with the optional `demo` extra and is slow to import.
+    import torch  # noqa: PLC0415
+
+    from voice_emotion import demo  # noqa: PLC0415
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    models = [model.to(device) for model in demo.load_models(args.bundles)]
+    page = demo.build_demo(models, badge=f"Local · {device.upper()}")
+    page.launch(server_port=args.port, **demo.launch_options())
+
+
 COMMANDS: dict[str, Command] = {
     "prepare-data": Command(
         "Download the corpora and check that every clip can be used.",
@@ -101,6 +124,11 @@ COMMANDS: dict[str, Command] = {
         "Package the run of a model with the best validation UAR for the demo.",
         _bundle,
         _bundle_options,
+    ),
+    "demo": Command(
+        "Open the web demo on this machine with the bundles of a folder.",
+        _demo,
+        _demo_options,
     ),
 }
 

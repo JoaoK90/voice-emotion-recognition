@@ -51,8 +51,10 @@ class Prediction(NamedTuple):
 
     # One probability per class, in label order, averaged over the windows.
     probabilities: NDArray[np.float32]
-    # The standardised log-mel image of the recording, [mels, frames]. For a
-    # recording of up to 3 s it is exactly the image the backbone classified.
+    # What ``image`` shows: a recording of up to 3 s centred in 3 s of silence,
+    # exactly as the backbone classified it, or a longer recording as it is.
+    waveform: Waveform
+    # The standardised log-mel image of ``waveform``, [mels, frames].
     image: NDArray[np.float32]
 
 
@@ -97,10 +99,13 @@ class ModelBundle:
         device = next(self.model.parameters()).device
         batch = torch.from_numpy(windows(waveform, self.card.config.features.clip_samples))
         probabilities = self.model(batch.to(device)).float().softmax(dim=1).mean(dim=0)
-        # One window is shown as classified; several as the whole recording.
-        shown = batch if len(batch) == 1 else torch.from_numpy(waveform)[None]
-        image = self.model.front_end(shown.to(device))[0]
-        return Prediction(probabilities=probabilities.cpu().numpy(), image=image.cpu().numpy())
+        shown = batch[0] if len(batch) == 1 else torch.from_numpy(waveform)
+        image = self.model.front_end(shown[None].to(device))[0]
+        return Prediction(
+            probabilities=probabilities.cpu().numpy(),
+            waveform=shown.numpy(),
+            image=image.cpu().numpy(),
+        )
 
 
 def choose_run(runs_dir: Path, model: str) -> FinishedRun:

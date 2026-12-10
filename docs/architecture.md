@@ -39,7 +39,7 @@ below.
 | Signal | `audio`, `waveforms`, `features`, `augment` | Loading and resampling, the audio cache, the `LogMel` layer, SpecAugment | E2 |
 | Models | `models` | CNN from scratch, ResNet-18 transfer, optional dilated CNN, one registry | E3 |
 | Experiments | `training`, `evaluation`, `reports` | One training loop for every model, metrics, the cross-validation report | E3, E4 |
-| Delivery | `bundle`, `cli`, `app/` | Model bundle format, command line, Gradio demo | E4 to E6 |
+| Delivery | `bundle`, `cli`, `demo` | Model bundle format, command line, Gradio demo | E4 to E6 |
 
 ## Contracts
 
@@ -58,4 +58,5 @@ below.
 | Run folder | `runs/<time>-<model>-fold<k>/`: `config.yaml`, `run.json`, `history.csv`, `metrics.json`, `predictions.csv`, `probabilities.npy`, `weights.pt`; written and read only by `voice_emotion.training.runs`. A run without `metrics.json` crashed; a run with `git_dirty` set is not reported | `tests/training/test_train.py`, `tests/test_reports.py` |
 | Report | `reports/`: `results.md`, `results.json` and `confusion-<model>.png`, written by `voice-emotion report` from the clean finished runs, at most one per model and test fold; committed | `tests/test_reports.py` |
 | Model bundle | A folder with `weights.pt` (one run's state dict, unchanged) and `model_card.json` (model name, the run's config without downloads, `run.json` and `metrics.json`), written by `voice-emotion bundle` from the run with the best validation UAR, read only by `voice_emotion.bundle.load_bundle` | `tests/test_bundle.py` |
-| Prediction | `ModelBundle.predict`: a mono float32 waveform at `features.sample_rate`, at least 1 s long, gives probabilities in label order, averaged over 3 s windows that overlap by half, and the log-mel image of the recording | `tests/test_bundle.py` |
+| Prediction | `ModelBundle.predict`: a mono float32 waveform at `features.sample_rate`, at least 1 s long, gives probabilities in label order, averaged over 3 s windows that overlap by half, and the log-mel image of the waveform it shows (a short recording centred in 3 s of silence, a long one whole) | `tests/test_bundle.py` |
+| Demo page | `demo.build_demo(models, badge=..., run_on_gpu=...)`: the bundles from `demo.load_models` (best validation UAR first, same features and labels, at most two), launched with `demo.launch_options()`; recordings of 1 to 30 s; the networks run only inside `run_on_gpu` | `tests/demo/` |
