@@ -73,7 +73,7 @@ def test_about_gives_each_network_its_own_test_score(models: list[ModelBundle]) 
     for bundle in models:
         assert f"UAR {bundle.card.metrics.test.uar:.3f}" in text
         assert f"test fold {bundle.card.run.test_fold}" in text
-    assert "chance is\n0.167" in text
+    assert "guessing at random gives 0.167" in text
 
 
 def test_page_text_is_escaped() -> None:

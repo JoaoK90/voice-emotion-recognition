@@ -167,53 +167,45 @@ def _score_line(bundle: ModelBundle) -> str:
     card = bundle.card
     title = model_title(card.config.models[card.model])
     return (
-        f"- **{title}** (`{card.model}`): UAR {card.metrics.test.uar:.3f} on the "
-        f"{card.run.test_clips:,} clips of test fold {card.run.test_fold}, whose speakers it "
-        "never heard."
+        f"- **{title}**: UAR {card.metrics.test.uar:.3f} on the {card.run.test_clips:,} clips "
+        f"of test fold {card.run.test_fold}."
     )
 
 
 def about(models: Sequence[ModelBundle]) -> str:
     """The text of "About this demo", with each network's own test score."""
     features = models[0].card.config.features
-    clip_seconds = features.clip_ms / 1000
     chance = 1 / len(models[0].labels)
     scores = "\n".join(_score_line(bundle) for bundle in models)
     return f"""\
 ### What the spectrogram shows
-The networks never see the waveform itself. Their first layer turns the
-{features.sample_rate // 1000} kHz recording into a log-mel image: a
+The networks don't see the waveform. Their first layer turns the
+{features.sample_rate // 1000} kHz recording into a log-mel image, as seen above: a
 {features.window_ms} ms window every {features.hop_ms} ms, {features.n_mels} mel
 bands up to {features.sample_rate // 2000} kHz, in decibels, then standardised to
-zero mean and unit variance. The page draws the image computed by that same layer.
-A recording shorter than {clip_seconds:g} s, the length of the training clips, is
-centred in {clip_seconds:g} s of silence. A longer one is scored in windows of that
-length that overlap by half, and the probabilities are averaged.
+zero mean and unit variance.
 
 ### The networks
 {scores}
 
-UAR is the recall averaged over the emotions, each weighted equally; chance is
-{chance:.3f}. The [repository]({REPOSITORY}) has the scores over all five folds, by
-corpus and by emotion.
+UAR is the metric used for evaluation: the recall averaged over the emotions, each
+counted equally. It goes from 0 to 1, and guessing at random gives {chance:.3f}.
 
 ### Data
 The networks learned from RAVDESS and CREMA-D: 115 actors reading English
-sentences with six emotions. Everyday speech is usually less marked than acted
-speech, so the networks may be less sure of a natural voice.
+sentences with six emotions.
 
-### Your recording
+### Disclaimer about your recording
 Recordings stay in the server's temporary storage and are deleted within two
-hours. They are not kept or used for training. Recordings longer than
-{MAX_SECONDS:g} s are refused, to keep the shared GPU free.
+hours. They are not kept or used for training.
 """
 
 
 def footer() -> str:
     """Source code and licences."""
     return (
-        '<footer class="studio-footer"><span>Voice emotion</span>'
-        f'<span><a href="{REPOSITORY}" target="_blank" rel="noopener">Source code ↗</a>'
+        '<footer class="studio-footer"><span>'
+        f'<a href="{REPOSITORY}" target="_blank" rel="noopener">Source code ↗</a>'
         '<span class="license-note">RAVDESS: CC BY-NC-SA 4.0 · CREMA-D: ODbL · '
         "Inter and Space Grotesk: SIL OFL 1.1</span></span></footer>"
     )

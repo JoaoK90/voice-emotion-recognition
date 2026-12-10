@@ -198,10 +198,12 @@ def build_demo(
         with gr.Row(elem_id="studio-workspace", equal_height=False):
             with gr.Column(scale=4, min_width=320, elem_classes="studio-panel"):
                 _html(markup.panel_heading("01", "Your voice"))
+                # No `format`: with one, Gradio converts every upload through ffmpeg, which
+                # Windows rarely has. soundfile reads WAV, FLAC, OGG and MP3 by itself, and
+                # the microphone already sends WAV.
                 recording = gr.Audio(
                     sources=["microphone", "upload"],
                     type="filepath",
-                    format="wav",
                     show_label=False,
                     elem_id="recording",
                     waveform_options=gr.WaveformOptions(
@@ -219,10 +221,9 @@ def build_demo(
                 verdicts = _html(markup.NO_VERDICT)
                 _help_caption(
                     "Probability of each emotion",
-                    "The softmax output of each network: how sure it is of each emotion. The "
-                    f"networks learned from {features.clip_ms / 1000:g} s clips, so a longer "
-                    f"recording is scored {features.clip_ms / 1000:g} s at a time and the scores "
-                    "are averaged.",
+                    "The softmax output of each network: how sure it is of each emotion. A "
+                    f"recording longer than {features.clip_ms / 1000:g} s is scored in steps and "
+                    "the scores are averaged.",
                 )
                 bars = _html(markup.probability_bars(labels, titles))
         with gr.Column(elem_id="spectrogram-panel", elem_classes="studio-panel"):
@@ -235,9 +236,9 @@ def build_demo(
             )
             _help_caption(
                 "How to read it",
-                "The image the networks classify, computed by their first layer: time runs left "
-                "to right, pitch goes up, and light means loud for this recording. The waveform "
-                "above it is the audio that layer received.",
+                "The waveform is the audio that the networks received. The image below is what "
+                "the networks classify, computed by their first layer: height is related to "
+                "pitch, and brightness to loudness.",
             )
             spectrogram = gr.Plot(show_label=False, format="png", elem_id="spectrogram-plot")
         with gr.Accordion("About this demo", open=False, elem_id="studio-information"):

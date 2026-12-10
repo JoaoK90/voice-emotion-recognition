@@ -2,6 +2,8 @@ from pathlib import Path
 
 import gradio as gr
 import pytest
+import soundfile
+from gradio.data_classes import FileData
 from matplotlib.figure import Figure
 
 from tests.conftest import DEFAULT_CONFIG
@@ -39,6 +41,22 @@ def test_a_missing_or_unreadable_recording_shows_its_reason(tmp_path: Path) -> N
         prepare_recording(None, 16_000)
     with pytest.raises(gr.Error, match="could not be read as audio"):
         prepare_recording(str(empty), 16_000)
+
+
+@pytest.mark.parametrize("extension", ["flac", "ogg", "mp3"])
+def test_an_upload_reaches_the_networks_without_ffmpeg(
+    models: list[ModelBundle], recording: Path, extension: str
+) -> None:
+    upload = recording.with_suffix(f".{extension}")
+    soundfile.write(upload, *soundfile.read(recording))
+    page = build_demo(models, badge="Test")
+    (audio,) = [block for block in page.blocks.values() if isinstance(block, gr.Audio)]
+
+    # Gradio passes the file on untouched, so it needs no ffmpeg to convert it.
+    assert audio.preprocess(FileData(path=str(upload))) == str(upload)
+    waveform, _, _ = prepare_recording(str(upload), 16_000)
+
+    assert waveform.shape == (32_000,)
 
 
 def test_the_page_runs_the_networks_through_the_gpu_step(

@@ -82,8 +82,8 @@ html,body{background:#0B1020!important;color:#EDF0F7!important}
 #studio-information strong{color:#EDF0F7!important;font-weight:500!important}
 
 /* Footer */
-.studio-footer{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding:20px 0 12px;color:#8C98B0;font-size:11px;line-height:1.8}
-.studio-footer>span:last-child{text-align:right}
+.studio-footer{display:flex;justify-content:flex-end;padding:20px 0 12px;color:#8C98B0;font-size:11px;line-height:1.8}
+.studio-footer>span{text-align:right}
 .studio-footer a{color:#BAA3E5!important;text-decoration:none!important}.studio-footer a:hover{color:#E0D4F8!important}
 .license-note{display:block;font-size:10px;color:#8C98B0;margin-top:2px}
 .gradio-container footer{display:none!important}
@@ -91,5 +91,5 @@ html,body{background:#0B1020!important;color:#EDF0F7!important}
 
 .gradio-container button:focus-visible,.gradio-container input:focus-visible,.gradio-container textarea:focus-visible{outline:2px solid #BAA3E5!important;outline-offset:2px}
 @media(max-width:900px){.studio-panel{padding:18px!important}#studio-workspace{gap:18px}#result-panel{min-width:min(100%,390px)!important}}
-@media(max-width:650px){.studio-header{padding:18px 0}.studio-intro{padding:25px 0}.studio-intro h1{font-size:34px!important}.studio-panel{min-width:0!important;flex-basis:100%!important;padding:16px!important}.verdict-emotion{font-size:22px}.format-tag{display:none}.bar-row{grid-template-columns:70px 1fr;gap:8px}#spectrogram-panel{margin-top:18px}.studio-footer{flex-direction:column;gap:8px}.studio-footer>span:last-child{text-align:left}}
+@media(max-width:650px){.studio-header{padding:18px 0}.studio-intro{padding:25px 0}.studio-intro h1{font-size:34px!important}.studio-panel{min-width:0!important;flex-basis:100%!important;padding:16px!important}.verdict-emotion{font-size:22px}.format-tag{display:none}.bar-row{grid-template-columns:70px 1fr;gap:8px}#spectrogram-panel{margin-top:18px}.studio-footer{justify-content:flex-start}.studio-footer>span{text-align:left}}
 @media(prefers-reduced-motion:reduce){#analyse-button,.bar{transition:none!important}}
