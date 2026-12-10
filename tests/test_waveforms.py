@@ -1,4 +1,5 @@
 import logging
+import shutil
 from pathlib import PurePosixPath
 
 import numpy as np
@@ -44,6 +45,26 @@ def test_cache_audio_skips_the_work_when_the_cache_is_complete(
         f"The audio cache in {audio_corpora.data.root / 'cache' / 'audio-16000hz'}"
         " already holds all 4 clips"
     ]
+
+
+def test_an_interrupted_rebuild_leaves_no_index(
+    audio_corpora: Config, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cache_audio(audio_corpora)
+    # A new clip makes the cache incomplete, so the next call rebuilds it.
+    actor = audio_corpora.data.root / "raw" / "ravdess" / "Actor_01"
+    shutil.copy(actor / "03-01-05-01-01-01-01.wav", actor / "03-01-03-01-01-01-01.wav")
+
+    def full_disk(*args: object, **kwargs: object) -> None:
+        msg = "no space left on device"
+        raise OSError(msg)
+
+    monkeypatch.setattr("numpy.save", full_disk)
+    with pytest.raises(OSError, match="no space left"):
+        cache_audio(audio_corpora)
+
+    with pytest.raises(FileNotFoundError, match="run `voice-emotion cache-audio` first"):
+        open_store(audio_corpora)
 
 
 def test_open_store_asks_to_build_a_missing_cache(audio_corpora: Config) -> None:
