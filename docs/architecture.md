@@ -1,0 +1,53 @@
+# Architecture
+
+How the pieces fit together and what each stage hands to the next. A pull
+request that changes one of these contracts updates this file.
+
+## Two decisions that keep the system small
+
+The model owns its front-end. Turning audio into a log-mel image is the first
+layer of every network, not a separate script, so training, evaluation and the
+demo run the same computation and there is no feature code to keep in sync.
+Each spectrogram is standardised on its own (zero mean, unit variance). That
+removes the dataset statistics we would otherwise have to store, and the gain
+of a particular microphone no longer changes the prediction.
+
+The demo runs this Python package. It is a Gradio app on Hugging Face Spaces
+(ZeroGPU hardware), built like the team's Motion Studio Space. It installs the
+package and loads the model bundle written by the export step, so the demo and
+the evaluation share all preprocessing and inference code.
+
+## Data flow
+
+```text
+corpora ──E1──▶ clip table + speaker folds
+        ──E2──▶ 16 kHz mono waveforms
+                ──E3──▶ model = LogMel ▸ CNN
+                        ──E4──▶ metrics on unseen speakers
+                        ──E4──▶ model bundle ──E5, E6──▶ Gradio demo
+```
+
+## Layers
+
+A module may import from its own row and the rows above it, never from a row
+below.
+
+| Layer | Modules | Owns | Stage |
+|---|---|---|---|
+| Domain | `config`, `emotions` | Typed configuration, emotion vocabulary | E0 |
+| Data | `data` | Corpus readers, clip table, speaker folds | E1 |
+| Signal | `audio`, `features` | Loading and resampling, the `LogMel` layer, augmentation | E2 |
+| Models | `models` | CNN from scratch, ResNet-18 transfer, optional dilated CNN, one registry | E3 |
+| Experiments | `training`, `evaluation` | One training loop for every model, metrics, reports | E3, E4 |
+| Delivery | `bundle`, `cli`, `app/` | Model bundle format, command line, Gradio demo | E4 to E6 |
+
+## Contracts
+
+| Contract | Definition | Guarded by |
+|---|---|---|
+| Configuration | `configs/*.yaml`, validated by `voice_emotion.config.Config`, no defaults in code | `tests/test_config.py` |
+| Labels | `Config.labels`; a label's position is its class index | `tests/test_config.py` |
+| Training image | 64 mel bands x 301 frames: a 3 s clip at 16 kHz, 25 ms window, 10 ms hop | `tests/test_config.py`, E2 shape test |
+| Speaker folds | Each speaker belongs to exactly one fold | E1 test |
+| Model bundle | Weights plus `model_card.json` (architecture, labels, feature config, metrics, git commit), written and read only by `voice_emotion.bundle` | E4 round-trip test |
+| Prediction | A float32 mono waveform at 16 kHz, at least 1 s long, gives probabilities in label order and the log-mel image | E4 and E5 tests |

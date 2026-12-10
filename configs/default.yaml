@@ -1,0 +1,11 @@
+# Values for every stage. Types and invariants: src/voice_emotion/config.py
+
+features:              # slide 9
+  sample_rate: 16000   # Hz, mono
+  clip_ms: 3000        # training clips are cropped or padded to 3 s
+  window_ms: 25        # STFT frame: 400 samples
+  hop_ms: 10           # STFT step: 160 samples, so 301 frames per clip
+  n_mels: 64           # mel bands, so each clip is a 64 x 301 image
+
+# The six emotions that RAVDESS and CREMA-D share. Order defines class indices.
+labels: [anger, disgust, fear, happiness, neutral, sadness]
