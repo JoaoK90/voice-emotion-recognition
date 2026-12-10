@@ -54,21 +54,26 @@ def assign_folds(speakers: Sequence[Speaker], n_folds: int, seed: int) -> list[F
     return sorted(dealt, key=lambda assignment: assignment.id)
 
 
+def validation_fold(test_fold: int, n_folds: int) -> int:
+    """The fold that picks the best epoch when ``test_fold`` is held out: the next one.
+
+    It wraps around, so round 4 of 5 validates on fold 0.
+    """
+    if not 0 <= test_fold < n_folds:
+        msg = f"test fold {test_fold} is outside 0..{n_folds - 1}"
+        raise ValueError(msg)
+    return (test_fold + 1) % n_folds
+
+
 def split_clips(
     clips: Sequence[Clip], folds: Mapping[str, int], test_fold: int, n_folds: int
 ) -> Split:
     """Round ``test_fold``: test on that fold, validate on the next one, train on the rest.
 
-    The validation fold wraps around, so round 4 of 5 validates on fold 0.
     Each speaker has one fold, so no voice is ever in two parts of a split.
     """
-    if not 0 <= test_fold < n_folds:
-        msg = f"test fold {test_fold} is outside 0..{n_folds - 1}"
-        raise ValueError(msg)
-    validation_fold = (test_fold + 1) % n_folds
     split = Split([], [], [])
+    parts = {test_fold: split.test, validation_fold(test_fold, n_folds): split.validation}
     for clip in clips:
-        fold = folds[clip.speaker]
-        part = {test_fold: split.test, validation_fold: split.validation}.get(fold, split.train)
-        part.append(clip)
+        parts.get(folds[clip.speaker], split.train).append(clip)
     return split

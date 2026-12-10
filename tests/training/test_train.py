@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -61,6 +62,18 @@ def test_saved_weights_reload_into_a_fresh_model(training_config: Config) -> Non
     model = build_model(training_config, "tiny")
 
     model.load_state_dict(torch.load(folder / "weights.pt", weights_only=True))
+
+
+def test_the_same_seed_trains_the_same_weights(training_config: Config, tmp_path: Path) -> None:
+    # A second runs folder, because two runs started in the same second share a name.
+    again = training_config.model_copy(
+        update={"training": training_config.training.model_copy(update={"runs_dir": tmp_path})}
+    )
+    folders = [train(config, "tiny", [0])[0] for config in (training_config, again)]
+
+    first, second = (torch.load(folder / "weights.pt", weights_only=True) for folder in folders)
+    assert first.keys() == second.keys()
+    assert all(torch.equal(first[name], second[name]) for name in first)
 
 
 def test_train_command_runs_the_requested_folds(training_config: Config) -> None:

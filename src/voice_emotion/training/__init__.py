@@ -12,7 +12,7 @@ from pathlib import Path
 import torch
 
 from voice_emotion.config import Config, TrainingConfig
-from voice_emotion.data.folds import Split, split_clips
+from voice_emotion.data.folds import Split, split_clips, validation_fold
 from voice_emotion.data.prepare import list_clips, speaker_folds
 from voice_emotion.data.records import Clip
 from voice_emotion.evaluation import Scores, score
@@ -54,7 +54,7 @@ class _Round:
 
     @property
     def validation_fold(self) -> int:
-        return (self.test_fold + 1) % self.config.data.n_folds
+        return validation_fold(self.test_fold, self.config.data.n_folds)
 
 
 def train(config: Config, model: str, test_folds: Iterable[int]) -> list[Path]:
@@ -82,18 +82,10 @@ def _train_round(
 
     torch.manual_seed(config.training.seed)
     split = split_clips(clips, folds, round_.test_fold, config.data.n_folds)
-    datasets = _datasets(config, store, split)
+    train_set, validation_set, test_set = _datasets(config, store, split)
     model = build_model(config, round_.model).to(round_.device)
-    history = _fit(round_, model, datasets)
-    validation, test = (
-        predict(
-            model,
-            loader(part, config.training.batch_size, shuffle=False),
-            round_.device,
-            config.training,
-        )
-        for part in datasets[1:]
-    )
+    history = _fit(round_, model, train_set, validation_set)
+    validation, test = (_predict(round_, model, part) for part in (validation_set, test_set))
     metrics = runs.RunMetrics(
         labels=config.labels, validation=_score(round_, validation), test=_score(round_, test)
     )
@@ -117,18 +109,26 @@ def _train_round(
     return folder
 
 
-def _datasets(config: Config, store: WaveformStore, split: Split) -> list[ClipDataset]:
+def _datasets(
+    config: Config, store: WaveformStore, split: Split
+) -> tuple[ClipDataset, ClipDataset, ClipDataset]:
     """Training clips get random time shifts; validation and test clips are centred."""
-    length = config.features.clip_samples
-    return [
-        ClipDataset(store, part, config.labels, length, random_shift=part is split.train)
-        for part in split
-    ]
+
+    def dataset(clips: list[Clip], *, random_shift: bool) -> ClipDataset:
+        length = config.features.clip_samples
+        return ClipDataset(store, clips, config.labels, length, random_shift=random_shift)
+
+    return (
+        dataset(split.train, random_shift=True),
+        dataset(split.validation, random_shift=False),
+        dataset(split.test, random_shift=False),
+    )
 
 
-def _fit(round_: _Round, model: EmotionNet, datasets: list[ClipDataset]) -> list[EpochLog]:
+def _fit(
+    round_: _Round, model: EmotionNet, train_set: ClipDataset, validation_set: ClipDataset
+) -> list[EpochLog]:
     training = round_.config.training
-    train_set, validation_set, _ = datasets
     n_classes = len(round_.config.labels)
     weights = (
         class_weights(train_set.targets, n_classes)
@@ -143,6 +143,12 @@ def _fit(round_: _Round, model: EmotionNet, datasets: list[ClipDataset]) -> list
         weights,
         training,
     )
+
+
+def _predict(round_: _Round, model: EmotionNet, dataset: ClipDataset) -> Predictions:
+    training = round_.config.training
+    batches = loader(dataset, training.batch_size, shuffle=False)
+    return predict(model, batches, round_.device, training)
 
 
 def _score(round_: _Round, predictions: Predictions) -> Scores:
