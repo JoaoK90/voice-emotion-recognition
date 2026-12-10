@@ -47,7 +47,7 @@ and sadness.
 
 ```bash
 uv run voice-emotion prepare-data   # download both corpora into data/ and check every clip
-uv run voice-emotion cache-audio    # decode and resample every clip once (about 0.8 GB)
+uv run voice-emotion cache-audio    # decode and resample every clip once (about 0.7 GB)
 ```
 
 No speaker appears in two splits. `splits/speaker_folds.csv` assigns each of

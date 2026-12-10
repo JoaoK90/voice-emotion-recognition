@@ -3,7 +3,8 @@
 The cache is a folder under the data root with two files. ``samples.npy`` holds
 all clips one after another as 16-bit integers, the precision of the source
 recordings. ``index.csv`` gives the start and length of each clip in that
-array. For both corpora this is about 0.8 GB and takes a few minutes to build.
+array. For both corpora this is about 0.7 GB. The index is written last, so a
+build that stops halfway leaves no index, and the next one starts over.
 """
 
 import logging
@@ -78,6 +79,7 @@ def cache_audio(config: Config) -> None:
     starts = np.cumsum([0, *lengths[:-1]])
     samples = np.concatenate(waveforms)
     folder.mkdir(parents=True, exist_ok=True)
+    (folder / _INDEX).unlink(missing_ok=True)
     np.save(folder / _SAMPLES, _to_int16(samples))
     index = [
         CachedClip(path=clip.path, start=int(start), length=length)
