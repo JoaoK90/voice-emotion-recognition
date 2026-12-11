@@ -6,6 +6,8 @@ Convolutional networks that recognise emotion in speech, evaluated only on
 speakers they never heard during training. A web demo lets anyone record their
 voice, see its spectrogram and get a prediction.
 
+**Live demo:** [huggingface.co/spaces/JoaoK90/Voice_Emotion_Recognition](https://huggingface.co/spaces/JoaoK90/Voice_Emotion_Recognition)
+
 Course assignment for *Voice Emotion Recognition* (Robotics, 2026), by
 François GRASTILLEUR, João Kennedy RODRIGUES LEITAO FILHO and Pedro MONTEIRO
 RIPPER.
@@ -137,10 +139,12 @@ GPU, and reads the audio and draws on the CPU.
 
 ## Deployment
 
-The live demo is a Hugging Face Space on ZeroGPU. `deploy/space/` holds its
+The [live demo](https://huggingface.co/spaces/JoaoK90/Voice_Emotion_Recognition)
+is a Hugging Face Space on ZeroGPU. `deploy/space/` holds its
 files: `app.py`, the `requirements.txt` that installs this package from a
-pinned commit, and the Space card. The bundles live in a model repository whose
-card is `deploy/model/README.md`. With the bundles in `bundles/` and
+pinned commit, and the Space card. The bundles live in the model repository
+[JoaoK90/voice-emotion-cnn](https://huggingface.co/JoaoK90/voice-emotion-cnn),
+whose card is `deploy/model/README.md`. With the bundles in `bundles/` and
 `uv run hf auth login` done once:
 
 ```bash
