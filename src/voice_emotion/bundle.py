@@ -18,10 +18,8 @@ from numpy.typing import NDArray
 from pydantic import BaseModel, ConfigDict
 
 from voice_emotion.audio import Waveform, windows
-from voice_emotion.config import Config
-from voice_emotion.emotions import Emotion
-from voice_emotion.models import EmotionNet, build_model
-from voice_emotion.training.runs import (
+from voice_emotion.config import Config, Emotion
+from voice_emotion.evaluation import (
     WEIGHTS_FILE,
     FinishedRun,
     RunInfo,
@@ -29,6 +27,7 @@ from voice_emotion.training.runs import (
     collect_runs,
     read_run,
 )
+from voice_emotion.models import EmotionNet, build_model
 
 CARD_FILE = "model_card.json"
 # Shorter recordings hold too little speech to classify.

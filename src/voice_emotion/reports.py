@@ -1,7 +1,7 @@
 """The cross-validation report: every number and figure the README quotes.
 
 ``voice-emotion report`` reads the clean finished runs under
-``training.runs_dir`` (see :func:`~voice_emotion.training.runs.collect_runs`)
+``training.runs_dir`` (see :func:`~voice_emotion.evaluation.collect_runs`)
 and writes ``results.md``, ``results.json`` and one confusion matrix per model.
 """
 
@@ -15,10 +15,8 @@ import numpy as np
 from matplotlib.figure import Figure
 from pydantic import BaseModel, ConfigDict
 
-from voice_emotion.corpora import Corpus
-from voice_emotion.emotions import Emotion
-from voice_emotion.evaluation import Indices, score
-from voice_emotion.training.runs import FinishedRun, PredictedClip, collect_runs
+from voice_emotion.config import Corpus, Emotion
+from voice_emotion.evaluation import FinishedRun, Indices, PredictedClip, collect_runs, score
 
 log = logging.getLogger(__name__)
 

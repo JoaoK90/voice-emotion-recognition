@@ -15,8 +15,8 @@ import numpy as np
 from numpy.typing import NDArray
 
 from voice_emotion.bundle import MIN_SECONDS, ModelBundle
+from voice_emotion.config import Emotion
 from voice_emotion.demo.analysis import MAX_SECONDS, Analysis, model_title
-from voice_emotion.emotions import Emotion
 
 REPOSITORY = "https://github.com/JoaoK90/voice-emotion-recognition"
 ANALYSE = "Analyse emotion"

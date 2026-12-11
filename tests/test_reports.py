@@ -6,18 +6,18 @@ from pathlib import Path
 import pytest
 
 from tests.conftest import COMMIT
-from voice_emotion.config import Config
-from voice_emotion.corpora import Corpus
+from voice_emotion import evaluation
+from voice_emotion.config import Config, Corpus
+from voice_emotion.evaluation import collect_runs
 from voice_emotion.reports import Report, Spread, build_report, render_markdown, write_report
-from voice_emotion.training import runs, train
-from voice_emotion.training.runs import collect_runs
+from voice_emotion.training import train
 
 pytestmark = pytest.mark.usefixtures("committed_tree")
 
 
 def test_the_report_summarises_each_model_over_its_test_folds(training_config: Config) -> None:
     folders = train(training_config, "tiny", [1, 0])
-    finished = [runs.read_run(folder) for folder in reversed(folders)]
+    finished = [evaluation.read_run(folder) for folder in reversed(folders)]
     uars = [run.metrics.test.uar for run in finished]
 
     report = build_report(training_config.training.runs_dir)
@@ -37,7 +37,7 @@ def test_unfinished_runs_and_runs_with_uncommitted_changes_are_left_out(
     training_config: Config, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     (clean,) = train(training_config, "tiny", [0])
-    monkeypatch.setattr(runs, "git_state", lambda: (COMMIT, True))
+    monkeypatch.setattr(evaluation, "git_state", lambda: (COMMIT, True))
     (dirty,) = train(training_config, "tiny", [1])
     crashed = training_config.training.runs_dir / "20260101-000000-tiny-fold2"
     crashed.mkdir()

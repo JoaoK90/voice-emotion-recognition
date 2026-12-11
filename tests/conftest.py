@@ -5,11 +5,10 @@ import pytest
 import soundfile
 from numpy.typing import NDArray
 
-from voice_emotion.config import Config, ScratchCnnConfig, load_config
-from voice_emotion.corpora import Corpus
-from voice_emotion.data import prepare
-from voice_emotion.training import runs
-from voice_emotion.waveforms import cache_audio
+from voice_emotion import evaluation
+from voice_emotion.audio import cache_audio
+from voice_emotion.clips import make_folds
+from voice_emotion.config import Config, Corpus, ScratchCnnConfig, load_config
 
 DEFAULT_CONFIG = Path(__file__).parents[1] / "configs" / "default.yaml"
 # The commit that runs record under the ``committed_tree`` fixture.
@@ -78,7 +77,7 @@ def audio_corpora(fake_corpora: Config) -> Config:
         soundfile.write(raw / "ravdess" / name, stereo, 48_000)
     for seconds, name in enumerate(CREMA_D_FILES, start=1):
         soundfile.write(raw / "crema_d" / name, tone(seconds + 0.5, 16_000), 16_000)
-    prepare.make_folds(fake_corpora)
+    make_folds(fake_corpora)
     return fake_corpora
 
 
@@ -121,7 +120,7 @@ def training_config(tmp_config: Config) -> Config:
             },
         }
     )
-    prepare.make_folds(config)
+    make_folds(config)
     cache_audio(config)
     return config
 
@@ -132,4 +131,4 @@ def committed_tree(monkeypatch: pytest.MonkeyPatch) -> None:
 
     Reports and bundles only use runs made from committed code.
     """
-    monkeypatch.setattr(runs, "git_state", lambda: (COMMIT, False))
+    monkeypatch.setattr(evaluation, "git_state", lambda: (COMMIT, False))

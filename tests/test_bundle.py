@@ -8,9 +8,9 @@ import torch
 from tests.conftest import COMMIT, tone
 from voice_emotion.bundle import CARD_FILE, choose_run, load_bundle, save_bundle
 from voice_emotion.config import Config
+from voice_emotion.evaluation import WEIGHTS_FILE
 from voice_emotion.models import build_model
 from voice_emotion.training import train
-from voice_emotion.training.runs import WEIGHTS_FILE
 
 pytestmark = pytest.mark.usefixtures("committed_tree")
 

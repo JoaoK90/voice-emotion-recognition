@@ -1,11 +1,17 @@
-"""Typed configuration shared by every stage.
+"""Shared vocabulary and the typed configuration of every stage.
 
-The values live in ``configs/*.yaml``; this module only declares their types
-and invariants. Nothing here has a default, so a missing key fails loudly
+``Emotion`` and ``Corpus`` are the names every other module uses. Each corpus
+spells its labels its own way ("05" in RAVDESS, "ANG" in CREMA-D), and the
+corpus readers translate those codes into ``Emotion`` members. Which members an
+experiment uses is decided by ``labels`` in the config.
+
+The config values live in ``configs/*.yaml``; this module only declares their
+types and invariants. Nothing here has a default, so a missing key fails loudly
 instead of falling back to a number hidden in code. Relative paths are read
 from the directory the commands run in, which is the repository root.
 """
 
+from enum import StrEnum
 from pathlib import Path
 from typing import Annotated, Literal, Self
 
@@ -22,8 +28,26 @@ from pydantic import (
     model_validator,
 )
 
-from voice_emotion.corpora import Corpus
-from voice_emotion.emotions import Emotion
+
+class Emotion(StrEnum):
+    """Every emotion that a supported corpus can express."""
+
+    ANGER = "anger"
+    CALM = "calm"
+    DISGUST = "disgust"
+    FEAR = "fear"
+    HAPPINESS = "happiness"
+    NEUTRAL = "neutral"
+    SADNESS = "sadness"
+    SURPRISE = "surprise"
+
+
+class Corpus(StrEnum):
+    """Public speech emotion corpora that the project can read."""
+
+    CREMA_D = "crema_d"
+    RAVDESS = "ravdess"
+
 
 _MS_PER_SECOND = 1000
 

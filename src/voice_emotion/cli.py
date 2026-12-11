@@ -10,9 +10,8 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from voice_emotion import bundle, reports, training, waveforms
+from voice_emotion import audio, bundle, clips, reports, training
 from voice_emotion.config import Config, load_config
-from voice_emotion.data import prepare
 
 
 def _no_options(parser: argparse.ArgumentParser) -> None:
@@ -100,15 +99,15 @@ def _demo(config: Config, args: argparse.Namespace) -> None:
 COMMANDS: dict[str, Command] = {
     "prepare-data": Command(
         "Download the corpora and check that every clip can be used.",
-        lambda config, _: prepare.prepare_data(config),
+        lambda config, _: clips.prepare_data(config),
     ),
     "make-folds": Command(
         "Assign speakers to folds and write the folds file (run once, then commit it).",
-        lambda config, _: prepare.make_folds(config),
+        lambda config, _: clips.make_folds(config),
     ),
     "cache-audio": Command(
         "Decode and resample every clip once into data/cache, for fast training.",
-        lambda config, _: waveforms.cache_audio(config),
+        lambda config, _: audio.cache_audio(config),
     ),
     "train": Command(
         "Train a model on the speaker folds and write one run folder per fold.",

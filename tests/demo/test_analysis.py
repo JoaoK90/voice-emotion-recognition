@@ -13,7 +13,13 @@ from voice_emotion.config import (
     ResNetConfig,
     ScratchCnnConfig,
 )
-from voice_emotion.demo.analysis import classify, load_models, model_title, read_recording
+from voice_emotion.demo.analysis import (
+    classify,
+    load_models,
+    model_title,
+    read_recording,
+    spectrogram_figure,
+)
 
 
 def test_models_come_best_validation_score_first(models: list[ModelBundle]) -> None:
@@ -128,3 +134,21 @@ def test_classify_gives_one_verdict_per_network(models: list[ModelBundle]) -> No
 )
 def test_each_architecture_has_a_readable_title(settings: ModelConfig, title: str) -> None:
     assert model_title(settings) == title
+
+
+@pytest.mark.parametrize(("seconds", "shown"), [(2.0, 3.0), (4.5, 4.5)])
+def test_the_spectrogram_spans_the_audio_the_networks_received(
+    models: list[ModelBundle], seconds: float, shown: float
+) -> None:
+    figure = spectrogram_figure(classify(models, tone(seconds, models[0].sample_rate)))
+
+    wave, image, colourbar = figure.axes
+    assert wave.get_xlim() == image.get_xlim() == pytest.approx((0, shown))
+    assert [label.get_text() for label in image.get_yticklabels()] == [
+        "250",
+        "500",
+        "1k",
+        "2k",
+        "4k",
+    ]
+    assert [label.get_text() for label in colourbar.get_yticklabels()] == ["quiet", "loud"]

@@ -16,8 +16,14 @@ from matplotlib.figure import Figure
 from voice_emotion.audio import Waveform
 from voice_emotion.bundle import ModelBundle
 from voice_emotion.demo import markup
-from voice_emotion.demo.analysis import Analysis, classify, model_title, read_recording
-from voice_emotion.demo.figures import WAVEFORM, spectrogram_figure
+from voice_emotion.demo.analysis import (
+    WAVEFORM,
+    Analysis,
+    classify,
+    model_title,
+    read_recording,
+    spectrogram_figure,
+)
 
 # Styles, scripts and fonts of the page.
 ASSETS = Path(__file__).parent / "assets"

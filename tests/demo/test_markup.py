@@ -5,9 +5,9 @@ import pytest
 
 from tests.conftest import tone
 from voice_emotion.bundle import ModelBundle
+from voice_emotion.config import Emotion
 from voice_emotion.demo import markup
 from voice_emotion.demo.analysis import Analysis, classify
-from voice_emotion.emotions import Emotion
 
 
 @pytest.fixture

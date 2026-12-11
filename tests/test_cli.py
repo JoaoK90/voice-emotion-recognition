@@ -3,11 +3,11 @@ from pathlib import Path
 import pytest
 import yaml
 
-from voice_emotion import cli
+from voice_emotion import cli, evaluation
 from voice_emotion.bundle import choose_run, load_bundle
 from voice_emotion.config import Config
-from voice_emotion.data.records import FoldAssignment, read_table
-from voice_emotion.training import runs, train
+from voice_emotion.corpora import FoldAssignment, read_table
+from voice_emotion.training import train
 
 
 def test_make_folds_command_writes_the_folds_file(fake_corpora: Config, tmp_path: Path) -> None:
@@ -30,7 +30,7 @@ def test_report_and_bundle_commands_read_the_runs_of_the_config(
     training_config: Config, tmp_path: Path
 ) -> None:
     train(training_config, "tiny", [0, 1])
-    runs.write_config(tmp_path, training_config)
+    evaluation.write_config(tmp_path, training_config)
     config = ["--config", str(tmp_path / "config.yaml")]
 
     cli.main(["report", *config, "--out", str(tmp_path / "reports")])

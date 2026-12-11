@@ -1,10 +1,16 @@
-"""The log-mel front-end, written as the first layer of every network.
+"""The log-mel front-end and SpecAugment, written as the first layers of every network.
 
 Because the spectrogram is computed inside the model, training, evaluation and
 the demo all run this one implementation. The steps follow slide 9: a short-time
 Fourier transform with a 25 ms Hann window every 10 ms, power spectrum, 64 mel
 bands, decibels. Each image is then standardised on its own, so the overall
 loudness of a recording does not reach the network.
+
+SpecAugment (Park et al., Interspeech 2019) hides random stripes of the image
+while training. A network that cannot rely on one band or one instant has to
+use the whole picture, which helps with the few thousand clips we have. The
+random time shift, the other augmentation of slide 17, is done on the waveform
+by the training data loader.
 """
 
 import numpy as np
@@ -12,7 +18,7 @@ import torch
 from numpy.typing import NDArray
 from torch import Tensor, nn
 
-from voice_emotion.config import FeatureConfig
+from voice_emotion.config import AugmentConfig, FeatureConfig
 
 # Slaney's mel scale, as in librosa and the Auditory Toolbox: linear below
 # 1 kHz (3 mels per 200 Hz), logarithmic above.
@@ -104,3 +110,41 @@ class LogMel(nn.Module):
             mean = decibels.mean(dim=(1, 2), keepdim=True)
             std = decibels.std(dim=(1, 2), keepdim=True)
             return (decibels - mean) / std.clamp(min=_STD_FLOOR)
+
+
+def stripe_masks(batch: int, size: int, max_width: int, device: torch.device) -> Tensor:
+    """One random stripe per image, as a boolean mask ``[batch, size]``.
+
+    Each stripe has a width drawn uniformly from 0 to ``max_width`` (capped at
+    ``size``) and a start that keeps it inside the image.
+    """
+    widths = torch.randint(0, min(max_width, size) + 1, (batch, 1), device=device)
+    starts = (torch.rand(batch, 1, device=device) * (size - widths + 1)).floor()
+    positions = torch.arange(size, device=device)
+    return (positions >= starts) & (positions < starts + widths)
+
+
+class SpecAugment(nn.Module):
+    """Set frequency and time stripes of ``[batch, mels, frames]`` images to zero.
+
+    Zero is the mean of a standardised image, so a hidden stripe carries no
+    information. In evaluation mode the images pass through untouched.
+    """
+
+    def __init__(self, augment: AugmentConfig) -> None:
+        super().__init__()
+        self.augment = augment
+
+    def forward(self, images: Tensor) -> Tensor:
+        """Return masked copies in training mode and the input itself otherwise."""
+        if not self.training:
+            return images
+        batch, mels, frames = images.shape
+        hidden = torch.zeros_like(images, dtype=torch.bool)
+        for _ in range(self.augment.freq_masks):
+            bands = stripe_masks(batch, mels, self.augment.max_mel_bands, images.device)
+            hidden |= bands[:, :, None]
+        for _ in range(self.augment.time_masks):
+            steps = stripe_masks(batch, frames, self.augment.max_frames, images.device)
+            hidden |= steps[:, None, :]
+        return images.masked_fill(hidden, 0)
