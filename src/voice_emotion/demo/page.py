@@ -205,6 +205,7 @@ def build_demo(
                     sources=["microphone", "upload"],
                     type="filepath",
                     show_label=False,
+                    buttons=["download"],
                     elem_id="recording",
                     waveform_options=gr.WaveformOptions(
                         waveform_color=WAVEFORM, waveform_progress_color="#BAA3E5"

@@ -35,6 +35,10 @@ html,body{background:#0B1020!important;color:#EDF0F7!important}
 /* 01 Your voice */
 #recording{border:1px solid #BFC8DA18!important;border-radius:12px!important;background:#0B1324!important;overflow:hidden!important}
 #recording .icon-wrap{color:#8DBACB!important}
+/* Gradio's clear button does nothing until there is audio (not even while recording),
+   and its reset button only undoes a trim: hide both then. */
+#recording .icon-button-wrapper:not(:has(button[aria-label="Download"])) button[aria-label="Clear"],
+#recording button[aria-label="Reset audio"]{display:none!important}
 #analyse-button{min-height:48px!important;font-size:13px!important;font-weight:600!important;letter-spacing:.1px!important;box-shadow:0 4px 18px #BAA3E514!important;transition:background .15s,box-shadow .15s!important}
 #analyse-button:hover{box-shadow:0 4px 22px #BAA3E529!important}
 #analyse-button:disabled{box-shadow:none!important;opacity:.55}
