@@ -1,6 +1,5 @@
 # ZeroGPU supports PyTorch 2.8 to 2.13, so the Space pins 2.13; the test suite passes on it.
 torch==2.13.0
 torchvision==0.28.0
-spaces==0.53.0
-# Gradio itself comes from sdk_version in README.md.
+# Hugging Face installs Gradio (sdk_version in README.md) and, on ZeroGPU, its own spaces.
 voice-emotion[demo] @ git+https://github.com/JoaoK90/voice-emotion-recognition@c3bb70c08b34af8eee715b68db7f261de2176758
