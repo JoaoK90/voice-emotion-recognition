@@ -6,8 +6,10 @@ ones; the reviewer of each pull request enforces the rest.
 ## Setup
 
 1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/).
-2. Run `uv sync`. It creates `.venv` with Python 3.12 and the exact versions
-   pinned in `uv.lock`.
+2. Run `uv sync --extra cu130 --extra demo` on a machine with an NVIDIA GPU,
+   or `uv sync --extra cpu --extra demo` anywhere else. It creates `.venv` with
+   Python 3.12, the matching PyTorch build, Gradio for the demo and the exact
+   versions pinned in `uv.lock`.
 3. Run `uv run pre-commit install`, so every commit is formatted and linted.
 
 | Task | Command |
@@ -35,7 +37,8 @@ ones; the reviewer of each pull request enforces the rest.
   and the Gradio demo only call it.
 - Imports follow the layers in [docs/architecture.md](docs/architecture.md):
   a module never imports from a layer below it in that table.
-- One concept per module. Keep a module under about 300 lines (1,000 is a hard
+- One module per stage of the pipeline, not one per class: a reader finds a
+  whole stage in one file. Keep a module under about 400 lines (1,000 is a hard
   stop) and a function under about 40; split before you get there.
 - Keep computation pure: functions take arrays or typed records and return new
   ones. File access, downloads and training loops stay in thin orchestration

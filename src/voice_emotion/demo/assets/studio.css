@@ -1,0 +1,99 @@
+/* The Motion Studio look (huggingface.co/spaces/JoaoK90/Controllable_Human_Motion_Generation),
+   kept for this page: same palette, type, header, numbered panels and footer. */
+@font-face{font-family:Inter;src:url('__ASSET_URL__/Inter.ttf') format('truetype');font-weight:400 700;font-display:swap}
+@font-face{font-family:'Space Grotesk';src:url('__ASSET_URL__/SpaceGrotesk.ttf') format('truetype');font-weight:400 700;font-display:swap}
+:root{color-scheme:dark!important}
+html,body{background:#0B1020!important;color:#EDF0F7!important}
+.gradio-container{font-family:Inter,sans-serif!important;background:radial-gradient(ellipse 95% 550px at 50% -120px,#14213A 0%,#0B1020 80%)!important;color:#EDF0F7!important;max-width:none!important;min-height:100vh!important;padding:0 clamp(14px,4vw,48px) 24px!important}
+/* Gradio scopes rules inside @media to its own container, so the page gutter is fluid instead. */
+.gradio-container>.main{max-width:1280px!important;margin:0 auto!important;padding-left:0!important;padding-right:0!important}
+.gradio-container input,.gradio-container textarea,.gradio-container button,.gradio-container select{font-family:Inter,sans-serif!important}
+.gradio-container .html-container{overflow:visible!important}
+
+/* Header and introduction */
+.studio-header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #BFC8DA18;padding:23px 0 20px;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;color:#EDF0F7!important;text-decoration:none!important;font-size:15px;font-weight:500;letter-spacing:-.3px}
+.brand-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:#BAA3E515;border:1px solid #BAA3E530;color:#BAA3E5;font:600 18px 'Space Grotesk',sans-serif;letter-spacing:-1px}
+.preview-tag{display:inline-flex;align-items:center;gap:8px;background:#8DBACB0B;border:1px solid #8DBACB30;border-radius:20px;padding:6px 11px;color:#8DBACB;font-size:11px;font-weight:500;white-space:nowrap}
+.preview-tag>span{width:5px;height:5px;background:#8DBACB;border-radius:50%}
+.studio-intro{padding:30px 0 28px}
+.eyebrow{color:#8DBACB;font-size:10px;letter-spacing:2px;font-weight:600;margin-bottom:10px}
+.studio-intro h1{font:500 clamp(30px,3.2vw,42px)/1.15 'Space Grotesk',sans-serif!important;letter-spacing:-1.5px;color:#EDF0F7!important;margin:0 0 10px!important}
+.studio-intro h1 span{color:#BAA3E5}
+.studio-intro p{color:#BFC8DA;font-size:14px;line-height:1.7;margin:0;max-width:640px}
+
+/* Panels */
+#studio-workspace{gap:22px;align-items:flex-start}
+.studio-panel{background:#10182A!important;border:1px solid #BFC8DA20!important;border-radius:12px!important;box-shadow:0 8px 32px #03071422!important;padding:22px!important;gap:16px!important;overflow:visible!important}
+.studio-panel .form{background:transparent!important;border:0!important;box-shadow:none!important;gap:12px!important;overflow:visible!important}
+.studio-panel .block{background:transparent}
+.panel-heading{display:flex;align-items:center;gap:10px;min-height:22px;margin-bottom:0}
+.panel-heading h2{font:500 17px 'Space Grotesk',sans-serif!important;letter-spacing:-.3px;color:#EDF0F7!important;margin:0!important}
+.section-number{font-size:10px;color:#8DBACB;letter-spacing:1px;border:1px solid #8DBACB30;border-radius:6px;padding:4px 5px}
+.format-tag{font:500 9px Inter,sans-serif;color:#8DBACB;margin-left:auto;letter-spacing:1px;white-space:nowrap}
+
+/* 01 Your voice */
+#recording{border:1px solid #BFC8DA18!important;border-radius:12px!important;background:#0B1324!important;overflow:hidden!important}
+#recording .icon-wrap{color:#8DBACB!important}
+/* Gradio's clear button does nothing until there is audio (not even while recording),
+   and its reset button only undoes a trim: hide both then. */
+#recording .icon-button-wrapper:not(:has(button[aria-label="Download"])) button[aria-label="Clear"],
+#recording button[aria-label="Reset audio"]{display:none!important}
+#analyse-button{min-height:48px!important;font-size:13px!important;font-weight:600!important;letter-spacing:.1px!important;box-shadow:0 4px 18px #BAA3E514!important;transition:background .15s,box-shadow .15s!important}
+#analyse-button:hover{box-shadow:0 4px 22px #BAA3E529!important}
+#analyse-button:disabled{box-shadow:none!important;opacity:.55}
+
+/* 02 Predicted emotion */
+.verdicts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.verdict{background:#0D1526;border:1px solid #BFC8DA24;border-radius:12px;padding:13px 14px;display:flex;flex-direction:column;gap:2px}
+.verdict-model{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:500;color:#BFC8DA}
+.verdict-model i{width:9px;height:9px;border-radius:3px;background:var(--series)}
+.verdict-emotion{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font:500 26px/1.3 'Space Grotesk',sans-serif;letter-spacing:-.6px;color:#EDF0F7}
+.verdict-emotion span{font:500 14px Inter,sans-serif;color:#BFC8DA;font-variant-numeric:tabular-nums;letter-spacing:0}
+.verdict-empty{border-style:dashed;border-color:#8DBACB40;color:#8C98B0;font-size:12px;line-height:1.7;justify-content:center;min-height:86px}
+.agreement{margin:10px 0 0;font-size:12px;color:#BFC8DA;line-height:1.7}
+.agreement strong{color:#EDF0F7;font-weight:500}
+.field-caption{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:500;color:#BFC8DA;line-height:1.5;min-height:20px}
+.bars{display:flex;flex-direction:column;gap:10px;padding:4px 0 2px}
+.bars-legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:11px;font-weight:500;color:#EDF0F7;margin-bottom:4px}
+.bars-legend span{display:inline-flex;align-items:center;gap:7px}
+.bars-legend i{width:9px;height:9px;border-radius:3px;background:var(--series)}
+.bar-row{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:12px}
+.bar-label{font-size:12px;color:#BFC8DA;text-align:right}
+.bar-tracks{display:flex;flex-direction:column;gap:2px}
+.bar-track{position:relative;display:flex;align-items:center;height:12px;background:#BFC8DA0D;border-radius:0 4px 4px 0}
+.bar{display:block;height:100%;background:var(--series);border-radius:0 4px 4px 0;transition:width .35s ease}
+.bar-value{padding-left:6px;font-size:10px;line-height:1;color:#BFC8DA;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* 03 Log-mel spectrogram */
+#spectrogram-panel{margin-top:22px}
+#spectrogram-plot{border:1px solid #BFC8DA18!important;border-radius:12px!important;background:#10182A!important;min-height:200px;overflow-x:auto!important}
+#spectrogram-plot{width:100%!important}#spectrogram-plot .matplotlib{display:block!important;width:100%!important}#spectrogram-plot img{display:block;width:100%!important;min-width:620px;height:auto!important;object-fit:contain!important}
+#spectrogram-plot .icon-wrap{color:#8DBACB!important;opacity:.55}
+#status{font-size:12px!important;color:#BFC8DA!important;line-height:1.7!important;border:0!important;border-left:2px solid #8DBACB55!important;border-radius:0!important;padding:0 0 0 12px!important;min-height:22px}
+#status p{color:#BFC8DA!important;font-size:12px!important;line-height:1.7!important;margin:0!important}
+#status strong{color:#EDF0F7!important;font-weight:500!important}
+
+/* About this demo */
+#studio-information{margin-top:6px!important;background:transparent!important;border:1px solid #BFC8DA24!important;border-radius:12px!important;box-shadow:none!important}
+#studio-information>button{font-size:12px!important;font-weight:500!important;padding:14px!important;color:#BFC8DA!important}
+#studio-information>button:hover{color:#E0D4F8!important;background:#BAA3E507!important}
+#studio-information .label-wrap{font-size:12px!important;font-weight:500!important;padding:0!important;color:#BFC8DA!important}
+#studio-information>.styler{padding:14px!important;border:0!important}
+#studio-information .prose{padding:0 4px 8px;max-width:100%;font-size:13px!important;line-height:1.9!important;color:#BFC8DA!important}
+#studio-information h3{font:500 15px 'Space Grotesk',sans-serif!important;color:#EDF0F7!important;margin:16px 0 8px!important}
+#studio-information code{color:#8DBACB!important;background:#0B1324!important}
+#studio-information strong{color:#EDF0F7!important;font-weight:500!important}
+
+/* Footer */
+.studio-footer{display:flex;justify-content:flex-end;padding:20px 0 12px;color:#8C98B0;font-size:11px;line-height:1.8}
+.studio-footer>span{text-align:right}
+.studio-footer a{color:#BAA3E5!important;text-decoration:none!important}.studio-footer a:hover{color:#E0D4F8!important}
+.license-note{display:block;font-size:10px;color:#8C98B0;margin-top:2px}
+.gradio-container footer{display:none!important}
+.gradio-container footer.studio-footer{display:flex!important}
+
+.gradio-container button:focus-visible,.gradio-container input:focus-visible,.gradio-container textarea:focus-visible{outline:2px solid #BAA3E5!important;outline-offset:2px}
+@media(max-width:900px){.studio-panel{padding:18px!important}#studio-workspace{gap:18px}#result-panel{min-width:min(100%,390px)!important}}
+@media(max-width:650px){.studio-header{padding:18px 0}.studio-intro{padding:25px 0}.studio-intro h1{font-size:34px!important}.studio-panel{min-width:0!important;flex-basis:100%!important;padding:16px!important}.verdict-emotion{font-size:22px}.format-tag{display:none}.bar-row{grid-template-columns:70px 1fr;gap:8px}#spectrogram-panel{margin-top:18px}.studio-footer{justify-content:flex-start}.studio-footer>span{text-align:left}}
+@media(prefers-reduced-motion:reduce){#analyse-button,.bar{transition:none!important}}

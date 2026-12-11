@@ -2,6 +2,7 @@
 # Trained weights travel in the model bundle; see docs/architecture.md.
 /data/
 /runs/
+/bundles/
 *.onnx
 *.pt
 *.pth

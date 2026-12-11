@@ -1,0 +1,435 @@
+{
+  "labels": [
+    "anger",
+    "disgust",
+    "fear",
+    "happiness",
+    "neutral",
+    "sadness"
+  ],
+  "chance_uar": 0.16666666666666666,
+  "models": [
+    {
+      "model": "m2_finetuned",
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "uar": {
+        "mean": 0.6783814052393733,
+        "std": 0.027196666415447098
+      },
+      "accuracy": {
+        "mean": 0.6755487419690152,
+        "std": 0.026477313636301444
+      },
+      "macro_f1": {
+        "mean": 0.6764478899885293,
+        "std": 0.027358456591712276
+      },
+      "uar_by_corpus": {
+        "crema_d": {
+          "mean": 0.6725209019963532,
+          "std": 0.027446795366923685
+        },
+        "ravdess": {
+          "mean": 0.6956249999999999,
+          "std": 0.049610024328646425
+        }
+      },
+      "recall_by_emotion": {
+        "anger": 0.773069036226931,
+        "disgust": 0.6582365003417635,
+        "fear": 0.5939849624060151,
+        "happiness": 0.6876281613123718,
+        "neutral": 0.7641589180050719,
+        "sadness": 0.5933014354066986
+      },
+      "confusion": [
+        [
+          1131,
+          119,
+          29,
+          123,
+          45,
+          16
+        ],
+        [
+          114,
+          963,
+          96,
+          96,
+          60,
+          134
+        ],
+        [
+          53,
+          78,
+          869,
+          162,
+          60,
+          241
+        ],
+        [
+          93,
+          84,
+          142,
+          1006,
+          93,
+          45
+        ],
+        [
+          18,
+          38,
+          34,
+          70,
+          904,
+          119
+        ],
+        [
+          18,
+          152,
+          208,
+          57,
+          160,
+          868
+        ]
+      ]
+    },
+    {
+      "model": "m1",
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "uar": {
+        "mean": 0.6493854709013286,
+        "std": 0.014888839074865748
+      },
+      "accuracy": {
+        "mean": 0.6468793587803816,
+        "std": 0.014548936934189585
+      },
+      "macro_f1": {
+        "mean": 0.6470245453717457,
+        "std": 0.015477796658766828
+      },
+      "uar_by_corpus": {
+        "crema_d": {
+          "mean": 0.6475938822045413,
+          "std": 0.018040737131442375
+        },
+        "ravdess": {
+          "mean": 0.65,
+          "std": 0.04903584289974927
+        }
+      },
+      "recall_by_emotion": {
+        "anger": 0.7894736842105263,
+        "disgust": 0.5919343814080656,
+        "fear": 0.5591250854408749,
+        "happiness": 0.6363636363636364,
+        "neutral": 0.7261200338123415,
+        "sadness": 0.5939849624060151
+      },
+      "confusion": [
+        [
+          1155,
+          111,
+          34,
+          125,
+          28,
+          10
+        ],
+        [
+          172,
+          866,
+          86,
+          95,
+          81,
+          163
+        ],
+        [
+          49,
+          87,
+          818,
+          187,
+          61,
+          261
+        ],
+        [
+          134,
+          83,
+          173,
+          931,
+          92,
+          50
+        ],
+        [
+          35,
+          57,
+          28,
+          81,
+          859,
+          123
+        ],
+        [
+          11,
+          156,
+          201,
+          62,
+          164,
+          869
+        ]
+      ]
+    },
+    {
+      "model": "m2",
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "uar": {
+        "mean": 0.4129632488837249,
+        "std": 0.015725442882885483
+      },
+      "accuracy": {
+        "mean": 0.4154763632657228,
+        "std": 0.015895975384658218
+      },
+      "macro_f1": {
+        "mean": 0.400797399747046,
+        "std": 0.015969337143909933
+      },
+      "uar_by_corpus": {
+        "crema_d": {
+          "mean": 0.4105415240987334,
+          "std": 0.014246704301889701
+        },
+        "ravdess": {
+          "mean": 0.4102083333333333,
+          "std": 0.027524452512468094
+        }
+      },
+      "recall_by_emotion": {
+        "anger": 0.6876281613123718,
+        "disgust": 0.2768284347231716,
+        "fear": 0.36295283663704714,
+        "happiness": 0.41216678058783324,
+        "neutral": 0.33727810650887574,
+        "sadness": 0.40123034859876966
+      },
+      "confusion": [
+        [
+          1006,
+          91,
+          80,
+          211,
+          53,
+          22
+        ],
+        [
+          297,
+          405,
+          202,
+          167,
+          191,
+          201
+        ],
+        [
+          186,
+          78,
+          531,
+          318,
+          129,
+          221
+        ],
+        [
+          346,
+          80,
+          243,
+          603,
+          132,
+          59
+        ],
+        [
+          104,
+          91,
+          171,
+          267,
+          399,
+          151
+        ],
+        [
+          68,
+          129,
+          287,
+          131,
+          261,
+          587
+        ]
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "model": "m2_finetuned",
+      "test_fold": 0,
+      "test_uar": 0.6698551168248138,
+      "validation_uar": 0.6620785971048284,
+      "best_epoch": 17,
+      "commit": "fe1d177",
+      "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+      "folder": "20261210-132117-m2_finetuned-fold0"
+    },
+    {
+      "model": "m2_finetuned",
+      "test_fold": 1,
+      "test_uar": 0.707655688331876,
+      "validation_uar": 0.6821356706137296,
+      "best_epoch": 47,
+      "commit": "fe1d177",
+      "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+      "folder": "20261210-132415-m2_finetuned-fold1"
+    },
+    {
+      "model": "m2_finetuned",
+      "test_fold": 2,
+      "test_uar": 0.6993073291540903,
+      "validation_uar": 0.6724334413989587,
+      "best_epoch": 40,
+      "commit": "fe1d177",
+      "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+      "folder": "20261210-132926-m2_finetuned-fold2"
+    },
+    {
+      "model": "m2_finetuned",
+      "test_fold": 3,
+      "test_uar": 0.6385352195697024,
+      "validation_uar": 0.6801814875009674,
+      "best_epoch": 32,
+      "commit": "fe1d177",
+      "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+      "folder": "20261210-133401-m2_finetuned-fold3"
+    },
+    {
+      "model": "m2_finetuned",
+      "test_fold": 4,
+      "test_uar": 0.6765536723163841,
+      "validation_uar": 0.7171207019691869,
+      "best_epoch": 36,
+      "commit": "fe1d177",
+      "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+      "folder": "20261210-133754-m2_finetuned-fold4"
+    },
+    {
+      "model": "m1",
+      "test_fold": 0,
+      "test_uar": 0.6702632384450568,
+      "validation_uar": 0.6471534052268532,
+      "best_epoch": 50,
+      "commit": "fe1d177",
+      "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+      "folder": "20261210-124218-m1-fold0"
+    },
+    {
+      "model": "m1",
+      "test_fold": 1,
+      "test_uar": 0.6538108423200234,
+      "validation_uar": 0.6617521863632846,
+      "best_epoch": 54,
+      "commit": "fe1d177",
+      "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+      "folder": "20261210-125016-m1-fold1"
+    },
+    {
+      "model": "m1",
+      "test_fold": 2,
+      "test_uar": 0.6519425741041714,
+      "validation_uar": 0.6405589940072699,
+      "best_epoch": 59,
+      "commit": "fe1d177",
+      "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+      "folder": "20261210-125758-m1-fold2"
+    },
+    {
+      "model": "m1",
+      "test_fold": 3,
+      "test_uar": 0.6311769329010709,
+      "validation_uar": 0.6396563733457162,
+      "best_epoch": 55,
+      "commit": "fe1d177",
+      "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+      "folder": "20261210-130542-m1-fold3"
+    },
+    {
+      "model": "m1",
+      "test_fold": 4,
+      "test_uar": 0.6397337667363208,
+      "validation_uar": 0.6958728701152944,
+      "best_epoch": 60,
+      "commit": "fe1d177",
+      "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+      "folder": "20261210-131326-m1-fold4"
+    },
+    {
+      "model": "m2",
+      "test_fold": 0,
+      "test_uar": 0.42003367003367004,
+      "validation_uar": 0.4326702613426601,
+      "best_epoch": 29,
+      "commit": "fe1d177",
+      "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+      "folder": "20261210-134218-m2-fold0"
+    },
+    {
+      "model": "m2",
+      "test_fold": 1,
+      "test_uar": 0.4323593704459341,
+      "validation_uar": 0.4401845832365916,
+      "best_epoch": 47,
+      "commit": "fe1d177",
+      "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+      "folder": "20261210-134420-m2-fold1"
+    },
+    {
+      "model": "m2",
+      "test_fold": 2,
+      "test_uar": 0.4179339834378144,
+      "validation_uar": 0.4124815797229589,
+      "best_epoch": 23,
+      "commit": "fe1d177",
+      "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+      "folder": "20261210-134654-m2-fold2"
+    },
+    {
+      "model": "m2",
+      "test_fold": 3,
+      "test_uar": 0.4019402691816485,
+      "validation_uar": 0.3984308490054949,
+      "best_epoch": 27,
+      "commit": "fe1d177",
+      "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+      "folder": "20261210-134827-m2-fold3"
+    },
+    {
+      "model": "m2",
+      "test_fold": 4,
+      "test_uar": 0.3925489513195573,
+      "validation_uar": 0.4264870931537599,
+      "best_epoch": 32,
+      "commit": "fe1d177",
+      "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+      "folder": "20261210-135009-m2-fold4"
+    }
+  ]
+}

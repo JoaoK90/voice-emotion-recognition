@@ -3,9 +3,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from voice_emotion.config import Config, DataConfig, FeatureConfig, load_config
-from voice_emotion.corpora import Corpus
-from voice_emotion.emotions import Emotion
+from voice_emotion.config import Config, Corpus, DataConfig, Emotion, FeatureConfig, load_config
 
 SLIDE_FEATURES: dict[str, object] = {
     "sample_rate": 16_000,
@@ -106,3 +104,10 @@ def test_load_config_names_a_missing_section(tmp_path: Path) -> None:
 
     with pytest.raises(ValidationError, match="features"):
         load_config(path)
+
+
+def test_without_downloads_only_turns_off_the_pretrained_backbone(default_config: Config) -> None:
+    models = default_config.models
+
+    assert models["m1"].without_downloads() is models["m1"]
+    assert models["m2"].without_downloads() == models["m2"].model_copy(update={"pretrained": False})

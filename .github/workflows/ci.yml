@@ -26,7 +26,7 @@ jobs:
         with:
           version: "0.13.13"
           enable-cache: true
-      - run: uv sync --locked
+      - run: uv sync --locked --extra cpu --extra demo # CPU PyTorch: the tests need no GPU
       - run: uv run ruff format --check
       - run: uv run ruff check
       - run: uv run mypy
